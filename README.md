@@ -53,9 +53,33 @@ Todas las observaciones registradas en la evaluación previa fueron corregidas y
 
 ## 2. Estructura Completa de Carpetas y Archivos
 
+La migración a MVC conserva las URLs públicas `.php`. Citas, pacientes, odontólogos, consultorios, recepción, reportes y servicios ya delegan en controladores y modelos; sus vistas públicas actúan como puntos de entrada delgados y las plantillas están separadas en `view/templates/`. Los archivos `app/logica_*.php` se mantienen como endpoints compatibles.
+
 ```text
 DENTIX/
-├── app/                                      # Capa de Lógica de Negocio, Seguridad y Sesiones
+├── app/                                      # Aplicación MVC
+│   ├── Core/                                 # Bootstrap, base Controller, View, URL y contratos PDO
+│   ├── Controllers/
+│   │   ├── CitaController.php                # Agenda, asignaciones y cambios de estado
+│   │   ├── OdontologoController.php          # Agenda clínica y administración del equipo
+│   │   ├── PacienteController.php             # Registro, autenticación, perfil y portal de citas
+│   │   ├── RecepcionistaController.php       # Acceso y registro de recepción
+│   │   ├── ReportesController.php             # Filtros, agregados y respuesta de reportes
+│   │   ├── ConsultorioController.php          # Acciones del catálogo de consultorios
+│   │   └── ServicioController.php            # Acciones del catálogo, CRUD y vista pública
+│   ├── Models/
+│   │   ├── CitaModel.php                     # Consultas y persistencia de citas
+│   │   ├── OdontologoModel.php               # Consultas y persistencia de odontólogos
+│   │   ├── OdontologoCatalogoModel.php        # Catálogos de especialidades y consultorios
+│   │   ├── PacienteModel.php                 # Consultas y persistencia de pacientes
+│   │   ├── RecepcionistaModel.php             # Consultas y persistencia de recepción
+│   │   ├── ReporteModel.php                   # Consultas agregadas para reportes
+│   │   ├── ConsultorioModel.php               # Consultas y persistencia de consultorios
+│   │   └── ServicioModel.php                 # Consultas y persistencia de servicios
+│   ├── Services/
+│   │   ├── AuthService.php                   # Sesiones, autorización por rol y CSRF
+│   │   ├── FlashService.php                  # Mensajes de sesión compatibles con claves existentes
+│   │   └── ReporteXlsxExporter.php            # Exportación XLSX conservando el formato actual
 │   ├── odontologo_auth.php                   # Middleware de sesión segura, cookies HttpOnly y CSRF (Odontólogo)
 │   ├── odontologo_catalogos.php              # Catálogo dinámico de especialidades y consultorios multi-sede (RF-039 / RF-041 / RN-19 / RN-20)
 │   ├── logica_consultorio.php                # Creación y eliminación segura de consultorios libres por sede (POST + CSRF, RF-041 / RN-20)
@@ -65,7 +89,7 @@ DENTIX/
 │   ├── logica_odontologo.php                 # CRUD de odontólogos, validación de consultorio libre (RN-19), slug_publico y cierre clínico
 │   ├── logica_paciente.php                   # Registro (Title Case, Ley 1581, fecha_nac, alergias), autogestión de perfil (RF-037) y edición
 │   ├── logica_recepcionista.php              # Autenticación y creación de cuentas de recepción
-│   ├── logica_servicio.php                   # CRUD y eliminación segura de servicios odontológicos (RN-11, RN-12)
+│   ├── logica_servicio.php                   # Endpoint legacy compatible que delega en ServicioController
 │   └── xlsx_writer.php                       # Generador nativo OOXML de libros Excel (.xlsx) con diseño DENTIX sin dependencias (RF-043)
 │
 ├── assets/                                  # Recursos Frontend Estáticos
@@ -93,7 +117,13 @@ DENTIX/
 │   ├── citas_odontologicas.sql               # Script oficial seguro e idempotente: 7 tablas, 2 vistas, 2 triggers, índices y seed
 │   └── reset_laboratorio.sql                 # Script destructivo aislado solo para reinicios de laboratorio desde cero
 │
-├── view/                                     # Capa de Presentación (22 vistas HTML5/PHP responsivas)
+├── view/                                     # Presentación y URLs públicas existentes
+│   ├── templates/
+│   │   ├── cita/                             # Plantillas de agenda
+│   │   ├── odontologo/                       # Plantillas de agenda clínica y administración
+│   │   ├── paciente/                         # Plantillas de autenticación y portal
+│   │   ├── recepcionista/                    # Plantillas de acceso, registro y reportes
+│   │   └── servicio/                         # Plantillas de catálogo y CRUD
 │   ├── cita/
 │   │   ├── lista_citas.php                   # Direccionamiento de citas: pendientes, asignar odontólogo, confirmar, No-Show y modal cancelar (RF-038)
 │   │   ├── form_cita.php                     # Acceso bloqueado para recepción (agendamiento exclusivo del paciente, RF-038)
@@ -123,10 +153,10 @@ DENTIX/
 │   │   ├── boton_cerrar_sesion.php           # Tarjeta de perfil en barra lateral + botón seguro de salida
 │   │   └── cerrar_sesion_recepcionista.php   # Cierre de sesión por POST + CSRF
 │   └── servicio/
-│       ├── catalogo_publico.php              # Catálogo público de tratamientos con íconos clínicos y tarifas COP/USD
-│       ├── lista_servicios.php               # Gestión administrativa de servicios con eliminación segura y precios COP/USD
-│       ├── form_servicio.php                 # Registro de servicio con vista previa en tiempo real #usdLivePreview
-│       └── editar_servicio.php               # Edición de tratamiento/descripción con vista previa USD en tiempo real
+│       ├── catalogo_publico.php              # URL existente: delega en ServicioController
+│       ├── lista_servicios.php               # URL existente: delega en ServicioController
+│       ├── form_servicio.php                 # URL existente: delega en ServicioController
+│       └── editar_servicio.php               # URL existente: delega en ServicioController
 │
 ├── manuales/                                 # Manuales Oficiales en Microsoft Word (.docx)
 │   ├── MANUAL_TECNICO.docx                   # Arquitectura, diccionario 1:1, diagramas embebidos, despliegue, 13 credenciales y backups

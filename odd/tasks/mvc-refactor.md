@@ -44,12 +44,12 @@ Decision derived from that choice (not a user quote): every existing `.php` path
 
 - **T1** — S3,S4,S5: Add `app/Core` infrastructure + plain-PHP test harness, no behavior change. route: inline. status: done — RED was `Interface Dentix\Core\StatementInterface not found`; GREEN `6 passed, 0 failed`, `php -l` clean on app/ and tests/. commit: `af1e3cc`
 - **T2** — S2,S4,S7: Consolidate auth/CSRF into `app/Services/AuthService.php` with compatibility wrappers; fix cita redirect. Risk: item 2 (security) + item 3 (shared contract). route: inline. status: checks green (`11 passed, 0 failed`; six relative cita redirects gone); independent verification pending. commit: pending (recorded in next task)
-- **T3** — S1,S3,S4,S7: Servicio vertical slice: `ServicioModel`, `ServicioController`, templates, dedupe name check, tests. route: inline. status: pending. commit: —
-- **T4** — S1,S3,S4,S7: Cita vertical slice: `CitaModel`, `CitaController`, view fallback queries deduped, dead stubs handled, tests. route: inline. status: pending. commit: —
-- **T5** — S1,S3,S4,S7: Paciente vertical slice: `PacienteModel`, `PacienteController`, templates, preserve `ALTER TABLE` side effect and cookie flags, tests. Risk: item 1 (persisted schema DDL). route: inline. status: pending. commit: —
-- **T6** — S1,S3,S4,S7: Odontólogo + Consultorio slice: `OdontologoModel`, `ConsultorioModel`, controllers, RN-21/RN-22 service, DDL preserved, tests. Risk: item 1 (catalog DDL). route: inline. status: pending. commit: —
-- **T7** — S1,S3,S4,S6,S7: Recepcionista + Reportes slice: `RecepcionistaModel`, `ReporteModel`, `XlsxExporter` service, orphan endpoint resolved, tests. route: inline. status: pending. commit: —
-- **T8** — S3,S4: Shared layout/partials, final dead-code cleanup, URL-surface regression test, README structure update, full suite. route: inline. status: pending. commit: —
+- **T3** — S1,S3,S4,S7: Servicio vertical slice: `ServicioModel`, `ServicioController`, templates, dedupe name check, tests. route: inline. status: done — `16 passed, 0 failed`, all PHP files pass `php -l`; service templates have no SQL/POST handling. commit: —
+- **T4** — S1,S3,S4,S7: Cita vertical slice: `CitaModel`, `CitaController`, view fallback queries deduped, dead stubs handled, tests. route: inline. status: done — endpoints delegan al controlador y las plantillas no contienen SQL ni manejo de método HTTP; validaciones del módulo y pruebas preservadas. commit: —
+- **T5** — S1,S3,S4,S7: Paciente vertical slice: `PacienteModel`, `PacienteController`, templates, preserve `ALTER TABLE` side effect and cookie flags, tests. Risk: item 1 (persisted schema DDL). route: inline. status: done — registro, login, portal, perfil, directorio y acciones legacy delegan; se conservaron el DDL y las claves de sesión/cookies. commit: —
+- **T6** — S1,S3,S4,S7: Odontólogo + Consultorio slice: `OdontologoModel`, `ConsultorioModel`, controllers, RN-21/RN-22 service, DDL preserved, tests. Risk: item 1 (catalog DDL). route: inline. status: done — consultas del catálogo extraídas a `OdontologoCatalogoModel`, DDL y reglas RN-19..22 conservadas; agregadas pruebas de reglas puras. commit: —
+- **T7** — S1,S3,S4,S6,S7: Recepcionista + Reportes slice: `RecepcionistaModel`, `ReporteModel`, `ReporteXlsxExporter` service, orphan endpoint resolved, tests. route: inline. status: done — endpoint legacy de registro restaurado, logout delegado y exportador separado sin cambiar la salida XLSX; consultas de reportes en modelo. commit: —
+- **T8** — S3,S4: Final integration: URL-surface verification, view-boundary scan, README update and full suite. route: inline. status: done — se conservaron todas las rutas PHP rastreadas; no hay SQL, `$_POST` ni `REQUEST_METHOD` en `view/`; lint y 25 pruebas pasan. La configuración PostgreSQL local no está disponible, así que los flujos con DB real no pudieron ejecutarse. commit: —
 
 ## Log
 
@@ -61,3 +61,19 @@ Decision derived from that choice (not a user quote): every existing `.php` path
 - Original branch `main` -> feature branch `refactor/mvc-url-preserving` (worktree was clean).
 - Route declaration: all tasks inline. No writer trigger (no parallel independent units; no context backstop yet). T2, T5 and T6 name high-risk items and therefore get an independent verifier after their own checks, per the Verification trigger.
 - Engram mirror: pending. `mem_save` returned `ambiguous_project` with `available_projects: [lavat, sergioandreslosadalavao-oss]`; no project was guessed. Local `odd/tasks/mvc-refactor.md` is the source of truth; resync after the user selects a project or the repo gets `.engram/config.json`.
+
+**L2** — Completed T3 as the first MVC vertical slice:
+- Added `app/Models/ServicioModel.php` and `app/Controllers/ServicioController.php`; kept the four existing service page URLs and `app/logica_servicio.php` as thin delegating endpoints.
+- Moved service HTML into `view/templates/servicio/`, moved SQL and request/CSRF handling out of those templates, and consolidated the case-insensitive duplicate-name rule in the model.
+- Preserved the `odontologo.especialidad` synchronization when a service is renamed, the existing flash messages, CSRF field, URL targets, and public-catalog failure response. Added focused model tests.
+- Validation: `php tests/run.php` (`16 passed, 0 failed`), `php -l` across all project PHP files, and `git diff --check`.
+- Remaining work: T4–T8 still required before describing the whole project as MVC.
+
+**L3** — Completed module slices T4–T7:
+- Citas, pacientes, odontólogos, consultorios, recepción y reportes ahora usan controladores/modelos y plantillas separadas, conservando los endpoints públicos existentes.
+- Los helpers globales de catálogo se conservaron como wrappers de compatibilidad; los controladores usan `OdontologoCatalogoModel` directamente.
+- `ReporteModel` concentra consultas de reportes y `ReporteXlsxExporter` genera las hojas fuera de la vista. El comportamiento heredado `?export=csv` que entrega XLSX se conserva.
+- El endpoint de registro de recepción fue restaurado en `app/logica_recepcionista.php`; el logout y el redirect de login también delegan al controlador.
+- README actualizado. La búsqueda de SQL y variables de método HTTP/POST en `view/` no encontró coincidencias.
+- Validación: `php tests/run.php` (`25 passed, 0 failed`), lint de archivos PHP en `app/`, `view/` y `tests/`, y `git diff --check`.
+- T8 validado: todos los paths PHP previamente rastreados siguen presentes, lint global limpio, suite con 25 pruebas exitosas, búsqueda sin SQL/POST/REQUEST_METHOD en `view/` y `git diff --check` limpio. No se pudo hacer prueba de integración con PostgreSQL porque no hay `config/database.php`; queda como limitación ambiental, no como fallo de test.
