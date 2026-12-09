@@ -89,6 +89,27 @@ test('legacy auth wrappers delegate to AuthService with identical keys', functio
     assert_true(validar_csrf_odontologo());
 });
 
+test('legacy requireRole aborts via exit without priming the token', function (): void {
+    $code = 'require ' . var_export(dirname(__DIR__) . '/app/recepcionista_auth.php', true) . ';'
+        . '$_SESSION = []; requerir_recepcionista("/login.php"); echo "REACHED";';
+    $out = shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' 2>&1') ?? '';
+    assert_true(!str_contains($out, 'REACHED'), 'abort must exit the request');
+    assert_same('', trim($out), 'abort must not print warnings');
+});
+
+test('legacy session starters preserve role cookie flags', function (): void {
+    $flags = [];
+    foreach (['paciente', 'odontologo'] as $role) {
+        $code = '$_SERVER["HTTPS"]="on"; require '
+            . var_export(dirname(__DIR__) . '/app/' . $role . '_auth.php', true) . ';'
+            . '$fn = "iniciar_sesion_' . $role . '"; $fn(); $c = session_get_cookie_params();'
+            . 'echo json_encode([$c["httponly"], $c["secure"], $c["samesite"]]);';
+        $flags[$role] = trim((string) (shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' 2>&1') ?? ''));
+    }
+    assert_same('[true,true,"Lax"]', $flags['paciente']);
+    assert_same('[true,true,"Lax"]', $flags['odontologo']);
+});
+
 test('Url::to produces the same clean URL for direct posts and included views', function (): void {
     $projectRoot = dirname(__DIR__);
 
