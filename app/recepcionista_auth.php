@@ -1,33 +1,22 @@
 <?php
 
+require_once __DIR__ . '/Services/AuthService.php';
+
+/** Backward-compatible wrapper; AuthService owns the implementation. */
 function requerir_recepcionista(string $rutaLogin): void
 {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
-    }
-
-    if (!isset($_SESSION['recepcionista_id'])) {
-        header('Location: ' . $rutaLogin);
-        exit;
-    }
-
-    token_csrf_recepcionista();
+    (new \Dentix\Services\AuthService())->requireRole(
+        \Dentix\Services\AuthService::RECEPCIONISTA,
+        $rutaLogin
+    );
 }
 
 function token_csrf_recepcionista(): string
 {
-    if (!isset($_SESSION['csrf_recepcionista'])) {
-        $_SESSION['csrf_recepcionista'] = bin2hex(random_bytes(32));
-    }
-
-    return $_SESSION['csrf_recepcionista'];
+    return (new \Dentix\Services\AuthService())->token(\Dentix\Services\AuthService::RECEPCIONISTA);
 }
 
 function validar_csrf_recepcionista(): bool
 {
-    $token = $_POST['csrf_token'] ?? '';
-
-    return is_string($token)
-        && isset($_SESSION['csrf_recepcionista'])
-        && hash_equals($_SESSION['csrf_recepcionista'], $token);
+    return (new \Dentix\Services\AuthService())->validateCsrf(\Dentix\Services\AuthService::RECEPCIONISTA);
 }

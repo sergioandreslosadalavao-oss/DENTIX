@@ -1,19 +1,20 @@
 <?php
 
+require_once __DIR__ . '/Core/Url.php';
 require_once __DIR__ . '/recepcionista_auth.php';
-requerir_recepcionista('../view/recepcionista/lista_recepcionista.php');
+requerir_recepcionista(Url::to('view/recepcionista/lista_recepcionista.php'));
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/odontologo_catalogos.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../view/cita/lista_citas.php');
+    header('Location: ' . Url::to('view/cita/lista_citas.php'));
     exit();
 }
 
 if (!validar_csrf_recepcionista()) {
     $_SESSION['mensaje'] = 'La sesión del formulario venció. Recarga la página e inténtalo de nuevo.';
     $_SESSION['tipo_mensaje'] = 'error';
-    header('Location: ../view/cita/lista_citas.php');
+    header('Location: ' . Url::to('view/cita/lista_citas.php'));
     exit();
 }
 
@@ -125,7 +126,7 @@ if ($accion === 'confirmar') {
         }
     }
 
-    header('Location: ../view/cita/lista_citas.php');
+    header('Location: ' . Url::to('view/cita/lista_citas.php'));
     exit();
 }
 
@@ -170,7 +171,7 @@ if ($accion === 'cancelar') {
         }
     }
 
-    header('Location: ../view/cita/lista_citas.php');
+    header('Location: ' . Url::to('view/cita/lista_citas.php'));
     exit();
 }
 
@@ -209,7 +210,7 @@ if ($accion === 'marcar_no_show') {
         }
     }
 
-    header('Location: ../view/cita/lista_citas.php');
+    header('Location: ' . Url::to('view/cita/lista_citas.php'));
     exit();
 }
 
@@ -217,5 +218,5 @@ if ($accion === 'marcar_no_show') {
 // el agendamiento es exclusivo del paciente titular y recepción solo direcciona/asigna odontólogo, confirma, marca no_show o cancela con motivo.
 $_SESSION['mensaje'] = 'Por política de agendamiento, solo el paciente puede solicitar sus citas. Recepción gestiona exclusivamente el direccionamiento a odontólogos, confirmación, registro de inasistencia o cancelación con motivo.';
 $_SESSION['tipo_mensaje'] = 'error';
-header('Location: ../view/cita/lista_citas.php');
+header('Location: ' . Url::to('view/cita/lista_citas.php'));
 exit();

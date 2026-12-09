@@ -42,8 +42,8 @@ Decision derived from that choice (not a user quote): every existing `.php` path
 
 ## Tasks
 
-- **T1** — S3,S4,S5: Add `app/Core` infrastructure + plain-PHP test harness, no behavior change. route: inline. status: done — RED was `Interface Dentix\Core\StatementInterface not found`; GREEN `6 passed, 0 failed`, `php -l` clean on app/ and tests/. commit: pending (recorded in next task)
-- **T2** — S2,S4,S7: Consolidate auth/CSRF into `app/Services/AuthService.php` with compatibility wrappers; fix cita redirect. Risk: item 2 (security) + item 3 (shared contract). route: inline. status: pending. commit: —
+- **T1** — S3,S4,S5: Add `app/Core` infrastructure + plain-PHP test harness, no behavior change. route: inline. status: done — RED was `Interface Dentix\Core\StatementInterface not found`; GREEN `6 passed, 0 failed`, `php -l` clean on app/ and tests/. commit: `af1e3cc`
+- **T2** — S2,S4,S7: Consolidate auth/CSRF into `app/Services/AuthService.php` with compatibility wrappers; fix cita redirect. Risk: item 2 (security) + item 3 (shared contract). route: inline. status: checks green (`11 passed, 0 failed`; six relative cita redirects gone); independent verification pending. commit: pending (recorded in next task)
 - **T3** — S1,S3,S4,S7: Servicio vertical slice: `ServicioModel`, `ServicioController`, templates, dedupe name check, tests. route: inline. status: pending. commit: —
 - **T4** — S1,S3,S4,S7: Cita vertical slice: `CitaModel`, `CitaController`, view fallback queries deduped, dead stubs handled, tests. route: inline. status: pending. commit: —
 - **T5** — S1,S3,S4,S7: Paciente vertical slice: `PacienteModel`, `PacienteController`, templates, preserve `ALTER TABLE` side effect and cookie flags, tests. Risk: item 1 (persisted schema DDL). route: inline. status: pending. commit: —
