@@ -7,7 +7,7 @@ Branch: `feature/poo-servicios-reportes-polimorfismo` (desde `origin/feature/arq
 S1. Solicitud original del usuario (verbatim):
 "quiero que me ayudes a resolver una tarea importante, nescesito que me digan como resolver una issue que tengo que hacer, nescesito que descargues todo lo que hay en la rama feature/arquitectura_mvc y trabajes en ella ya que ahi es donde se estan agregando y solucionando todos los issues de los demas integrantes, nescesito que por favor resuelvas el primer issue de sergio andres losada lavao [POO] Crear interfaces y jerarquía polimórfica de Servicios y Consultorios, y crees una rama donde lo soluciones, seguido de esto, quisiera que me generaras un comentario APARTE en otro lugar afuera de el proyecto, para añadirlo al commit echo por mi"
 
-S2. Título del issue (verbatim): "[POO] Crear interfaces y jerarquía polimórfica de Servicios y Consultorios", asignado a "Sergio Andres Losada Lavao", rama del milestone "feature/poo-servicios-reportes-polimorfismo".
+S2. Título del issue (verbatim): "[POO] Crear interfaces y jerarquía polimórfica de Servicios y Consultorios", asignado a "Sergio Andres Losada Lavao", rama del milestone "feature/poo-servicios-reportes-polimorfismo". Verificado en la API pública de GitHub: es el issue abierto **#6**; el documento del milestone lo numeraba #5, pero en GitHub #5 es el CitaRepository cerrado de Jose. Los issues de los compañeros son #2/#3 (Michael) y #4/#5 (Jose), todos cerrados.
 
 S3. Contratos (verbatim del documento `MILESTONE_GITHUB_POO_DENTIX.docx`):
 "TarifaCalculableInterface.php: Define calcularPrecioCop(): float, calcularPrecioUsd(float $tasaCambio): float, obtenerEtiquetaCategoria(): string."
@@ -24,7 +24,7 @@ S5. Consultorio (verbatim del documento):
 "Clase Consultorio (app/oop/models/Consultorio.php): Encapsula $id, $codigo, $sede, $ocupado (booleano)."
 "Método puedeEliminarse(): bool que valida la regla RN-20 (solo se elimina si está libre y sin odontólogo asignado)."
 
-S6. Criterio de aceptación aplicable (verbatim): "☐ Existen al menos 2 interface reales implementadas mediante implements." Nota: las implementaciones de `ReporteExcel`/`ReportePdf` pertenecen al issue #6 ("Implementar ReporteExcel y ReportePdf polimórficos..."), fuera del alcance de este issue #5; aquí se entregan los dos contratos y la jerarquía de servicios.
+S6. Criterio de aceptación aplicable (verbatim): "☐ Existen al menos 2 interface reales implementadas mediante implements." Nota: las implementaciones de `ReporteExcel`/`ReportePdf` pertenecen al issue abierto **#7** de GitHub ("Implementar ReporteExcel y ReportePdf polimórficos..."), fuera del alcance de este issue #6; aquí se entregan los dos contratos y la jerarquía de servicios.
 
 S7. Supuesto a verificar: la convención vigente en la rama es `app/oop/` (autoloader existente), no `app/poo/` (directorio sin trackear del worktree principal). Se reutilizó `app/poo/` solo como referencia, nunca como fuente copiada sin adaptar.
 
@@ -45,3 +45,5 @@ L2: Usuario aportó `/home/sergio/Descargas/MILESTONE_GITHUB_POO_DENTIX.docx` co
 L3: `gh` no está instalado; el issue se toma del documento. Fetch de `origin/feature/arquitectura_mvc` trajo 8 commits (POO de usuarios y citas). El pull directo se abortó por cambios locales en `app/bootstrap.php`; se preservó el worktree del usuario y se creó un worktree limpio en `/tmp/opencode/dentix-poo-servicios` sobre la nueva rama.
 
 L4: Risk: none (clases y contratos nuevos; la integración solo reemplaza lecturas y la guarda existente, sin cambiar firmas públicas ni esquema). `php -l` limpio en los 7 archivos PHP tocados; `php tests/run.php` → 58 passed, 0 failed. Evaluación nativa RDD: `risk: medium`, `review_due: false` (`under_budget`), sin ciclo de revisión. Commit de implementación: `2fbeb48`. Sin push ni PR.
+
+L5: Verificación de alcance a pedido del usuario: `git diff --name-status 130eb79..HEAD` muestra 10 archivos, ninguno de los módulos de Michael (usuarios/auth) ni de Jose (citas). Smoke de autoload: 13 clases/interfaces (las de los compañeros más las nuevas) cargan juntas; suite 58/0. Numeración corregida contra la API pública de GitHub: este trabajo cierra el issue #6, no el #5; el comentario externo fue ajustado. No se hizo ningún cambio de código adicional.
