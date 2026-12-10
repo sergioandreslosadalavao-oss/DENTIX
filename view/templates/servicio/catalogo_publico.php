@@ -85,23 +85,24 @@ function iconoTratamiento(string $nombre, array $iconos): string
                 <?php else: ?>
                     <div class="treatments-grid">
                         <?php foreach ($servicios as $indice => $servicio): ?>
+                            <?php $servicioPoo = ServicioBase::desdeRegistro($servicio); ?>
                             <article class="treatment-card">
                                 <span class="treatment-card__number"><?php echo str_pad((string) ($indice + 1), 2, '0', STR_PAD_LEFT); ?></span>
                                 <span class="treatment-card__icon" aria-hidden="true">
-                                    <i class="<?php echo htmlspecialchars(iconoTratamiento($servicio['nombre'], $iconosTratamiento), ENT_QUOTES, 'UTF-8'); ?>"></i>
+                                    <i class="<?php echo htmlspecialchars(iconoTratamiento($servicioPoo->obtenerNombre(), $iconosTratamiento), ENT_QUOTES, 'UTF-8'); ?>"></i>
                                 </span>
-                                <span class="treatment-card__eyebrow">Atención odontológica</span>
-                                <h3><?php echo htmlspecialchars($servicio['nombre'], ENT_QUOTES, 'UTF-8'); ?></h3>
+                                <span class="treatment-card__eyebrow"><?php echo htmlspecialchars($servicioPoo->obtenerEtiquetaCategoria(), ENT_QUOTES, 'UTF-8'); ?></span>
+                                <h3><?php echo htmlspecialchars($servicioPoo->obtenerNombre(), ENT_QUOTES, 'UTF-8'); ?></h3>
                                 <p class="treatment-card__description">
-                                    <?php echo htmlspecialchars(trim((string) $servicio['descripcion']) !== '' ? $servicio['descripcion'] : 'Consulta con nuestro equipo para conocer los detalles de este tratamiento y saber si es adecuado para ti.', ENT_QUOTES, 'UTF-8'); ?>
+                                    <?php echo htmlspecialchars(trim($servicioPoo->obtenerDescripcion()) !== '' ? $servicioPoo->obtenerDescripcion() : 'Consulta con nuestro equipo para conocer los detalles de este tratamiento y saber si es adecuado para ti.', ENT_QUOTES, 'UTF-8'); ?>
                                 </p>
                                 <div class="treatment-card__details">
                                     <span><i class="fa-regular fa-clock" aria-hidden="true"></i> Duración estimada</span>
-                                    <strong><?php echo (int) $servicio['duracion_min']; ?> minutos</strong>
+                                    <strong><?php echo $servicioPoo->obtenerDuracionMinutos(); ?> minutos</strong>
                                 </div>
                                 <div class="treatment-card__price">
                                     <span>Tarifa de referencia</span>
-                                    <strong data-cop-price="<?php echo htmlspecialchars((string) (float) $servicio['precio'], ENT_QUOTES, 'UTF-8'); ?>" data-price-format="card">$<?php echo number_format((float) $servicio['precio'], 0, ',', '.'); ?> <small>COP</small></strong>
+                                    <strong data-cop-price="<?php echo htmlspecialchars((string) $servicioPoo->calcularPrecioCop(), ENT_QUOTES, 'UTF-8'); ?>" data-price-format="card">$<?php echo number_format($servicioPoo->calcularPrecioCop(), 0, ',', '.'); ?> <small>COP</small></strong>
                                 </div>
                             </article>
                         <?php endforeach; ?>

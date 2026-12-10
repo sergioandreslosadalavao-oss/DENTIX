@@ -66,15 +66,25 @@ final class ConsultorioController extends Controller
                     $room = $this->consultorios->findById($id);
                     if (!$room) {
                         $this->flash->set('No se encontró el consultorio solicitado.', 'error');
-                    } elseif (($occupant = $this->consultorios->activeOccupant((string) $room['nombre'])) !== false) {
-                        $this->flash->set(
-                            "No se puede eliminar \"{$room['nombre']}\" porque está ocupado actualmente por {$occupant} (RN-20). Reasigna o desactiva primero al odontólogo.",
-                            'error'
-                        );
-                    } elseif ($this->consultorios->delete($id)) {
-                        $this->flash->set("Consultorio \"{$room['nombre']}\" eliminado correctamente.", 'exito');
                     } else {
-                        $this->flash->set('No se encontró el consultorio solicitado.', 'error');
+                        $occupant = $this->consultorios->activeOccupant((string) $room['nombre']);
+                        $consultorio = new Consultorio(
+                            $id,
+                            (string) $room['nombre'],
+                            '',
+                            $occupant !== false,
+                            $occupant !== false ? (string) $occupant : null
+                        );
+                        if (!$consultorio->puedeEliminarse()) {
+                            $this->flash->set(
+                                "No se puede eliminar \"{$room['nombre']}\" porque está ocupado actualmente por {$consultorio->obtenerOdontologoAsignado()} (RN-20). Reasigna o desactiva primero al odontólogo.",
+                                'error'
+                            );
+                        } elseif ($this->consultorios->delete($id)) {
+                            $this->flash->set("Consultorio \"{$room['nombre']}\" eliminado correctamente.", 'exito');
+                        } else {
+                            $this->flash->set('No se encontró el consultorio solicitado.', 'error');
+                        }
                     }
                 }
             } else {

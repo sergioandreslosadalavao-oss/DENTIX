@@ -1,0 +1,45 @@
+# POO — Interfaces y jerarquía polimórfica de Servicios y Consultorios
+
+Branch: `feature/poo-servicios-reportes-polimorfismo` (desde `origin/feature/arquitectura_mvc` @ 130eb79). Delivery: work-unit commits en la rama; sin push ni PR sin autorización. Test runner: pendiente de confirmar por el mapeo (`tests/*.test.php`).
+
+## Specs
+
+S1. Solicitud original del usuario (verbatim):
+"quiero que me ayudes a resolver una tarea importante, nescesito que me digan como resolver una issue que tengo que hacer, nescesito que descargues todo lo que hay en la rama feature/arquitectura_mvc y trabajes en ella ya que ahi es donde se estan agregando y solucionando todos los issues de los demas integrantes, nescesito que por favor resuelvas el primer issue de sergio andres losada lavao [POO] Crear interfaces y jerarquía polimórfica de Servicios y Consultorios, y crees una rama donde lo soluciones, seguido de esto, quisiera que me generaras un comentario APARTE en otro lugar afuera de el proyecto, para añadirlo al commit echo por mi"
+
+S2. Título del issue (verbatim): "[POO] Crear interfaces y jerarquía polimórfica de Servicios y Consultorios", asignado a "Sergio Andres Losada Lavao", rama del milestone "feature/poo-servicios-reportes-polimorfismo".
+
+S3. Contratos (verbatim del documento `MILESTONE_GITHUB_POO_DENTIX.docx`):
+"TarifaCalculableInterface.php: Define calcularPrecioCop(): float, calcularPrecioUsd(float $tasaCambio): float, obtenerEtiquetaCategoria(): string."
+"ExportableInterface.php: Define generar(array $datos): mixed, obtenerNombreArchivo(): string, obtenerTipoContenido(): string."
+
+S4. Jerarquía de servicios (verbatim del documento):
+"abstract class ServicioBase implements TarifaCalculableInterface:"
+"Propiedades privadas/protegidas: $id, $nombre, $precioBase, $duracionMinutos."
+"Setter setPrecioBase(float $precio) que impide precios menores o iguales a 0 (Encapsulamiento)."
+"ServicioGeneral extends ServicioBase (ej. Limpieza, Valoración): Implementa el cálculo estándar y etiqueta "Odontología General"."
+"ServicioEspecializado extends ServicioBase (ej. Ortodoncia, Endodoncia, Cirugía): Sobrescribe obtenerEtiquetaCategoria() → "Especialidad Clínica" y permite aplicar recargo o detalle clínico especializado (Polimorfismo)."
+
+S5. Consultorio (verbatim del documento):
+"Clase Consultorio (app/oop/models/Consultorio.php): Encapsula $id, $codigo, $sede, $ocupado (booleano)."
+"Método puedeEliminarse(): bool que valida la regla RN-20 (solo se elimina si está libre y sin odontólogo asignado)."
+
+S6. Criterio de aceptación aplicable (verbatim): "☐ Existen al menos 2 interface reales implementadas mediante implements." Nota: las implementaciones de `ReporteExcel`/`ReportePdf` pertenecen al issue #6 ("Implementar ReporteExcel y ReportePdf polimórficos..."), fuera del alcance de este issue #5; aquí se entregan los dos contratos y la jerarquía de servicios.
+
+S7. Supuesto a verificar: la convención vigente en la rama es `app/oop/` (autoloader existente), no `app/poo/` (directorio sin trackear del worktree principal). Se reutilizó `app/poo/` solo como referencia, nunca como fuente copiada sin adaptar.
+
+S8. Artefacto externo: "un comentario APARTE en otro lugar afuera de el proyecto, para añadirlo al commit echo por mi" — archivo de texto fuera del repositorio, no dentro de `odd/` ni del árbol de código.
+
+## Tasks
+
+- T1 (S2-S5, S7): contratos, jerarquía de servicios y Consultorio bajo `app/oop/`, con tests RED→GREEN. Ruta: inline. Estado: pendiente.
+- T2 (S4-S5): integración mínima en `view/templates/servicio/catalogo_publico.php` y `app/logica_consultorio.php` sin romper flujos existentes, con test de no regresión. Ruta: inline. Estado: pendiente.
+- T3 (S1, S8): generar el comentario suelto fuera del proyecto. Ruta: inline. Estado: pendiente.
+
+## Log
+
+L1 (verbatim): "quiero que me ayudes a resolver una tarea importante, nescesito que me digan como resolver una issue que tengo que hacer, nescesito que descargues todo lo que hay en la rama feature/arquitectura_mvc y trabajes en ella ya que ahi es donde se estan agregando y solucionando todos los issues de los demas integrantes, nescesito que por favor resuelvas el primer issue de sergio andres losada lavao [POO] Crear interfaces y jerarquía polimórfica de Servicios y Consultorios, y crees una rama donde lo soluciones, seguido de esto, quisiera que me generaras un comentario APARTE en otro lugar afuera de el proyecto, para añadirlo al commit echo por mi"
+
+L2: Usuario aportó `/home/sergio/Descargas/MILESTONE_GITHUB_POO_DENTIX.docx` como fuente del alcance del issue.
+
+L3: `gh` no está instalado; el issue se toma del documento. Fetch de `origin/feature/arquitectura_mvc` trajo 8 commits (POO de usuarios y citas). El pull directo se abortó por cambios locales en `app/bootstrap.php`; se preservó el worktree del usuario y se creó un worktree limpio en `/tmp/opencode/dentix-poo-servicios` sobre la nueva rama.
