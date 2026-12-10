@@ -29,7 +29,7 @@ S7. Artefacto externo: mismo patrón que la entrega anterior — comentario suel
 
 - T1 (S1-S3, S6): `ReporteExcel`, `ReportePdf` y `ExportadorReportes` bajo `app/oop/reports/`, con tests RED→GREEN. Ruta: inline. Estado: completado (RED: 3 fallas → GREEN: 62 passed).
 - T2 (S4-S5): integración en `app/Controllers/ReportesController.php` (la vista solo tiene anchors y `window.print()`; el export real vive en el controlador) y `data-usd-price` en el catálogo usando `ServicioBase::TASA_CAMBIO_COP_USD = 4000.0`, igual que `dentix-i18n.js`. Ruta: inline. Estado: completado (RED: 1 falla → GREEN).
-- T3 (S1, S7): comentario externo fuera del proyecto. Ruta: inline. Estado: pendiente.
+- T3 (S1, S7): comentario externo fuera del proyecto. Ruta: inline. Estado: completado en `/tmp/opencode/dentix-comentario-commit-issue7.md` (fuera del repositorio).
 
 ## Log
 
@@ -37,4 +37,6 @@ L1 (verbatim): "perfecto, entonces ahora quiero que hagamos lo mismo pero con la
 
 L2: La rama anterior `feature/poo-servicios-reportes-polimorfismo` ya fue pusheada por el usuario (`49fc69d` en `origin`), así que esta rama hija reutiliza sus contratos sin duplicarlos.
 
-L3: Risk: none (exportadores y despachador nuevos; el controlador conserva el flujo xlsx/csv y solo agrega `pdf`, sin tocar plantillas ni esquema). `php -l` limpio en los 6 archivos PHP tocados; `php tests/run.php` → 62 passed, 0 failed. La ruta Excel real no se ejecuta en CLI porque `DentixXlsxWriter::download()` hace `exit`; se verificó la delegación con `formatoExport` vacío. Sin push ni PR.
+L3: Risk: none (exportadores y despachador nuevos; el controlador conserva el flujo xlsx/csv y solo agrega `pdf`, sin tocar plantillas ni esquema). `php -l` limpio en los 6 archivos PHP tocados; `php tests/run.php` → 62 passed, 0 failed. La ruta Excel real no se ejecuta en CLI porque `DentixXlsxWriter::download()` hace `exit`; se verificó la delegación con `formatoExport` vacío. Evaluación nativa RDD: `risk: medium`, `review_due: false` (`under_budget`), sin ciclo de revisión. Sin push ni PR.
+
+L4: Commit de implementación `4c44ddb`. Comentario externo generado en `/tmp/opencode/dentix-comentario-commit-issue7.md`. El alcance se limitó al issue #7: no se tocó ningún archivo de los issues de los compañeros y `ExportableInterface` se reutilizó sin modificar su firma.
