@@ -90,9 +90,21 @@ final class OdontologoController extends Controller
         }
         $search = trim((string) $this->queryParam('buscar_historial', ''));
         $filtered = $this->filterHistory($completed, $search, false);
-        $name = (string) ($_SESSION['odontologo_nombre'] ?? 'Especialista');
+        $usuarioActual = new \Odontologo(
+            $id,
+            (string) ($_SESSION['odontologo_nombre'] ?? 'Especialista'),
+            isset($_SESSION['odontologo_correo']) && is_string($_SESSION['odontologo_correo']) ? $_SESSION['odontologo_correo'] : null,
+            null,
+            isset($_SESSION['odontologo_especialidad']) && is_string($_SESSION['odontologo_especialidad']) ? $_SESSION['odontologo_especialidad'] : null,
+            $_SESSION['odontologo_consultorio'] ?? null,
+            isset($_SESSION['odontologo_slug']) && is_string($_SESSION['odontologo_slug']) ? $_SESSION['odontologo_slug'] : null
+        );
+        $name = $usuarioActual->obtenerNombreMostrado() !== ''
+            ? $usuarioActual->obtenerNombreMostrado()
+            : (string) ($_SESSION['odontologo_nombre'] ?? 'Especialista');
         $this->renderTemplate('panel_odontologo.php', [
             'nombreOdontologo' => $name,
+            'rolOdontologo' => $usuarioActual->obtenerRol(),
             'especialidadOdontologo' => (string) ($_SESSION['odontologo_especialidad'] ?? 'Odontología'),
             'consultorioOdontologo' => (string) ($_SESSION['odontologo_consultorio'] ?? 'Consultorio'),
             'inicialOdontologo' => mb_strtoupper(mb_substr(preg_replace('/^(Dra?\.\s+)/i', '', $name), 0, 1, 'UTF-8'), 'UTF-8'),

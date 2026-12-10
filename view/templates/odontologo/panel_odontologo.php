@@ -109,7 +109,7 @@
                             text-overflow: ellipsis;
                         ">
                             <i class="fa-solid fa-stethoscope" style="font-size: 0.65rem;"></i>
-                            <span><?php echo htmlspecialchars($especialidadOdontologo, ENT_QUOTES, 'UTF-8'); ?></span>
+                            <span><?php echo htmlspecialchars(($rolOdontologo ?? 'Odontólogo') . ' · ' . $especialidadOdontologo, ENT_QUOTES, 'UTF-8'); ?></span>
                         </div>
                     </div>
                 </div>

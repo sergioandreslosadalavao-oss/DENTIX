@@ -20,8 +20,15 @@
             <span class="patient-auth-icon"><i class="fa-solid fa-calendar-plus"></i></span>
             <span class="eyebrow">Agenda DENTIX</span>
             <h1>Solicita tu cita</h1>
-            <p>Hola, <?php echo htmlspecialchars($paciente['nombre'], ENT_QUOTES, 'UTF-8'); ?>. Elige el tratamiento y el horario que prefieres; recepción asignará al odontólogo.</p>
+            <p><strong><?php echo htmlspecialchars($rolPaciente ?? 'Paciente', ENT_QUOTES, 'UTF-8'); ?>:</strong> Hola, <?php echo htmlspecialchars($nombrePacienteMostrado ?? ($paciente['nombre'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>. Elige el tratamiento y el horario que prefieres; recepción asignará al odontólogo.</p>
         </div>
+
+        <?php if (!empty($pacienteTieneAlergias)): ?>
+            <div class="alert alert-warning py-2 small" role="note">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                Tu historia clínica registra alergias. Indícalas al profesional durante la atención.
+            </div>
+        <?php endif; ?>
 
         <?php if ($error !== ''): ?>
             <div class="alert alert-danger py-2 small" role="alert">
