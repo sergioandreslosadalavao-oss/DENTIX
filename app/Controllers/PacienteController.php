@@ -141,8 +141,21 @@ final class PacienteController extends Controller
         if ($this->isPost()) {
             $error = $this->requestAppointment($patient);
         }
+        $usuarioActual = new \Paciente(
+            (int) ($patient['id'] ?? $_SESSION['paciente_id']),
+            (string) ($patient['nombre'] ?? $_SESSION['paciente_nombre'] ?? ''),
+            isset($patient['email']) && is_string($patient['email']) ? $patient['email'] : null,
+            isset($patient['telefono']) && is_string($patient['telefono']) ? $patient['telefono'] : null,
+            isset($patient['cedula']) && is_string($patient['cedula']) ? $patient['cedula'] : null,
+            isset($patient['fecha_nac']) && is_string($patient['fecha_nac']) ? $patient['fecha_nac'] : null,
+            isset($patient['alergias']) && is_string($patient['alergias']) ? $patient['alergias'] : null,
+            true
+        );
         $this->renderTemplate('portal_paciente.php', [
             'paciente' => $patient,
+            'rolPaciente' => $usuarioActual->obtenerRol(),
+            'nombrePacienteMostrado' => $usuarioActual->obtenerNombreMostrado(),
+            'pacienteTieneAlergias' => $usuarioActual->tieneAlergias(),
             'servicios' => $services,
             'error' => $error,
             'csrfToken' => $this->auth->token(AuthService::PACIENTE),
