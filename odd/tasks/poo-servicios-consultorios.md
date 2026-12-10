@@ -1,6 +1,6 @@
 # POO — Interfaces y jerarquía polimórfica de Servicios y Consultorios
 
-Branch: `feature/poo-servicios-reportes-polimorfismo` (desde `origin/feature/arquitectura_mvc` @ 130eb79). Delivery: work-unit commits en la rama; sin push ni PR sin autorización. Test runner: pendiente de confirmar por el mapeo (`tests/*.test.php`).
+Branch: `feature/poo-servicios-reportes-polimorfismo` (desde `origin/feature/arquitectura_mvc` @ 130eb79). Delivery: work-unit commits en la rama; sin push ni PR sin autorización. Test runner: `php tests/run.php` (verificado: 58 passed, 0 failed).
 
 ## Specs
 
@@ -32,9 +32,9 @@ S8. Artefacto externo: "un comentario APARTE en otro lugar afuera de el proyecto
 
 ## Tasks
 
-- T1 (S2-S5, S7): contratos, jerarquía de servicios y Consultorio bajo `app/oop/`, con tests RED→GREEN. Ruta: inline. Estado: pendiente.
-- T2 (S4-S5): integración mínima en `view/templates/servicio/catalogo_publico.php` y `app/logica_consultorio.php` sin romper flujos existentes, con test de no regresión. Ruta: inline. Estado: pendiente.
-- T3 (S1, S8): generar el comentario suelto fuera del proyecto. Ruta: inline. Estado: pendiente.
+- T1 (S2-S5, S7): contratos, jerarquía de servicios y Consultorio bajo `app/oop/`, con tests RED→GREEN. Ruta: inline. Estado: completado en `2fbeb48` (RED: 8 fallas → GREEN: 57 passed).
+- T2 (S4-S5): integración mínima en `view/templates/servicio/catalogo_publico.php` y `app/Controllers/ConsultorioController.php` sin romper flujos existentes, con test de render del catálogo. Ruta: inline. Estado: completado en `2fbeb48` (RED: 1 falla → GREEN: 58 passed). No se tocó `app/logica_consultorio.php`: la guarda RN-20 vive en el controlador, según `app/Controllers/ConsultorioController.php:61-79`.
+- T3 (S1, S8): generar el comentario suelto fuera del proyecto. Ruta: inline. Estado: completado en `/tmp/opencode/dentix-comentario-commit.md` (fuera del repositorio).
 
 ## Log
 
@@ -43,3 +43,5 @@ L1 (verbatim): "quiero que me ayudes a resolver una tarea importante, nescesito 
 L2: Usuario aportó `/home/sergio/Descargas/MILESTONE_GITHUB_POO_DENTIX.docx` como fuente del alcance del issue.
 
 L3: `gh` no está instalado; el issue se toma del documento. Fetch de `origin/feature/arquitectura_mvc` trajo 8 commits (POO de usuarios y citas). El pull directo se abortó por cambios locales en `app/bootstrap.php`; se preservó el worktree del usuario y se creó un worktree limpio en `/tmp/opencode/dentix-poo-servicios` sobre la nueva rama.
+
+L4: Risk: none (clases y contratos nuevos; la integración solo reemplaza lecturas y la guarda existente, sin cambiar firmas públicas ni esquema). `php -l` limpio en los 7 archivos PHP tocados; `php tests/run.php` → 58 passed, 0 failed. Evaluación nativa RDD: `risk: medium`, `review_due: false` (`under_budget`), sin ciclo de revisión. Commit de implementación: `2fbeb48`. Sin push ni PR.
