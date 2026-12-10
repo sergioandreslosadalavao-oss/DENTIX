@@ -102,7 +102,7 @@ function iconoTratamiento(string $nombre, array $iconos): string
                                 </div>
                                 <div class="treatment-card__price">
                                     <span>Tarifa de referencia</span>
-                                    <strong data-cop-price="<?php echo htmlspecialchars((string) $servicioPoo->calcularPrecioCop(), ENT_QUOTES, 'UTF-8'); ?>" data-price-format="card">$<?php echo number_format($servicioPoo->calcularPrecioCop(), 0, ',', '.'); ?> <small>COP</small></strong>
+                                    <strong data-cop-price="<?php echo htmlspecialchars((string) $servicioPoo->calcularPrecioCop(), ENT_QUOTES, 'UTF-8'); ?>" data-usd-price="<?php echo htmlspecialchars((string) $servicioPoo->calcularPrecioUsd(ServicioBase::TASA_CAMBIO_COP_USD), ENT_QUOTES, 'UTF-8'); ?>" data-price-format="card">$<?php echo number_format($servicioPoo->calcularPrecioCop(), 0, ',', '.'); ?> <small>COP</small></strong>
                                 </div>
                             </article>
                         <?php endforeach; ?>

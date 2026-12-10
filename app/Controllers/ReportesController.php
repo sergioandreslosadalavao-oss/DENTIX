@@ -8,7 +8,6 @@ use Dentix\Core\Controller;
 use Dentix\Core\Url;
 use Dentix\Models\ReporteModel;
 use Dentix\Services\AuthService;
-use Dentix\Services\ReporteXlsxExporter;
 use DateTimeImmutable;
 use PDOException;
 
@@ -103,8 +102,13 @@ final class ReportesController extends Controller
             ])),
         ];
 
-        if (in_array($viewData['formatoExport'], ['xlsx', 'csv'], true) && $error === '') {
-            (new ReporteXlsxExporter())->export($viewData);
+        if (in_array($viewData['formatoExport'], ['xlsx', 'csv', 'pdf'], true) && $error === '') {
+            $exportador = ExportadorReportes::desdeFormato($viewData['formatoExport']);
+            $resultado = ExportadorReportes::despachar($exportador, $viewData);
+            if (is_string($resultado)) {
+                echo $resultado;
+                return;
+            }
         }
 
         $this->render(dirname(__DIR__, 2) . '/view/templates/recepcionista/reportes.php', $viewData);
