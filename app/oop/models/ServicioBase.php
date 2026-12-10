@@ -6,6 +6,9 @@
  */
 abstract class ServicioBase implements TarifaCalculableInterface
 {
+    /** Tasa que usa el toggle de moneda del frontend (dentix-i18n.js). */
+    public const TASA_CAMBIO_COP_USD = 4000.0;
+
     protected int $id;
     protected string $nombre;
     protected string $descripcion;

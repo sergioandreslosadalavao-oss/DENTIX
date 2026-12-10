@@ -9,6 +9,25 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/support/assert_lanza.php';
 
+/**
+ * La vista declara iconoTratamiento(), así que solo puede cargarse una vez por proceso.
+ */
+function html_catalogo_de_prueba(): string
+{
+    static $html = null;
+    if ($html === null) {
+        $servicios = [
+            ['id' => 1, 'nombre' => 'Limpieza dental', 'descripcion' => 'Limpieza', 'duracion_min' => 30, 'precio' => 90000.0],
+            ['id' => 2, 'nombre' => 'Ortodoncia', 'descripcion' => 'Ajuste', 'duracion_min' => 60, 'precio' => 300000.0],
+        ];
+        ob_start();
+        require __DIR__ . '/../view/templates/servicio/catalogo_publico.php';
+        $html = (string) ob_get_clean();
+    }
+
+    return $html;
+}
+
 test('ServicioBase es abstracta e implementa TarifaCalculableInterface', function (): void {
     $reflection = new ReflectionClass(ServicioBase::class);
     assert_true($reflection->isAbstract(), 'ServicioBase debe ser abstracta');
@@ -127,17 +146,17 @@ test('Consultorio encapsula sus datos y solo se elimina si está libre y sin odo
 });
 
 test('El catálogo público consume los objetos POO y conserva el precio COP', function (): void {
-    $servicios = [
-        ['id' => 1, 'nombre' => 'Limpieza dental', 'descripcion' => 'Limpieza', 'duracion_min' => 30, 'precio' => 90000.0],
-        ['id' => 2, 'nombre' => 'Ortodoncia', 'descripcion' => 'Ajuste', 'duracion_min' => 60, 'precio' => 300000.0],
-    ];
-
-    ob_start();
-    require __DIR__ . '/../view/templates/servicio/catalogo_publico.php';
-    $html = (string) ob_get_clean();
+    $html = html_catalogo_de_prueba();
 
     assert_true(str_contains($html, 'Odontología General'), 'El catálogo debe mostrar la categoría del servicio general');
     assert_true(str_contains($html, 'Especialidad Clínica'), 'El catálogo debe mostrar la categoría del servicio especializado');
     assert_true(str_contains($html, 'data-cop-price="90000"'), 'El precio COP debe conservarse para el toggle de moneda');
     assert_true(str_contains($html, 'Limpieza dental') && str_contains($html, 'Ortodoncia'));
+});
+
+test('El catálogo publica el USD calculado por la entidad POO', function (): void {
+    $html = html_catalogo_de_prueba();
+
+    assert_true(str_contains($html, 'data-usd-price="22.5"'), '90000 COP / 4000 = 22.5 USD');
+    assert_true(str_contains($html, 'data-usd-price="75"'), '300000 COP / 4000 = 75 USD');
 });
