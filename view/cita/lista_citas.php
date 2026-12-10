@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../app/recepcionista_auth.php';
 requerir_recepcionista('../recepcionista/lista_recepcionista.php');
 require_once "../../config/database.php";
 require_once __DIR__ . '/../../app/odontologo_catalogos.php';
+require_once __DIR__ . '/../../app/oop/repositories/CitaRepository.php';
 
 $mensaje = "";
 $error = "";
@@ -98,6 +99,23 @@ try {
     $error = "Error al cargar odontólogos disponibles.";
     error_log("Error al cargar odontólogos activos: " . $e->getMessage());
 }
+// Entidades de dominio (POO): objetos Cita de las solicitudes pendientes y confirmadas, indexados por id.
+$citasDominio = [];
+try {
+    $citaRepository = new CitaRepository($conexion);
+    $citasDominio = $citaRepository->listarPorEstados([Cita::ESTADO_PENDIENTE, Cita::ESTADO_CONFIRMADA]);
+} catch (PDOException | InvalidArgumentException $e) {
+    error_log('Error al cargar entidades Cita: ' . $e->getMessage());
+}
+
+// Fecha y hora legibles para el modal de cancelación (usa Cita::getFechaHoraFormateada()).
+$fechaHoraDeCita = static function (array $fila) use ($citasDominio): string {
+    $citaObjeto = $citasDominio[(int) $fila['id']] ?? null;
+    return $citaObjeto !== null
+        ? $citaObjeto->getFechaHoraFormateada()
+        : $fila['fecha'] . ' ' . substr((string) $fila['hora'], 0, 5);
+};
+
 $csrfToken = token_csrf_recepcionista();
 ?>
 <!DOCTYPE html>
@@ -240,7 +258,7 @@ $csrfToken = token_csrf_recepcionista();
                                                     <button type="submit" form="form-cita-<?php echo (int) $cita['id']; ?>" class="btn btn--primary btn--sm" style="display: inline-flex; align-items: center; gap: 5px;" <?php echo $sinEspecialistaServicio ? 'disabled title="No hay odontólogos activos con la especialidad solicitada"' : ''; ?>>
                                                         <i class="fa-solid fa-check"></i> Confirmar
                                                     </button>
-                                                    <button type="button" class="action action--delete border-0" data-bs-toggle="modal" data-bs-target="#modalCancelarCita" data-id="<?php echo (int) $cita['id']; ?>" data-paciente="<?php echo htmlspecialchars($cita['paciente_nombre'], ENT_QUOTES, 'UTF-8'); ?>" data-fecha="<?php echo htmlspecialchars($cita['fecha'] . ' ' . substr((string) $cita['hora'], 0, 5), ENT_QUOTES, 'UTF-8'); ?>">
+                                                    <button type="button" class="action action--delete border-0" data-bs-toggle="modal" data-bs-target="#modalCancelarCita" data-id="<?php echo (int) $cita['id']; ?>" data-paciente="<?php echo htmlspecialchars($cita['paciente_nombre'], ENT_QUOTES, 'UTF-8'); ?>" data-fecha="<?php echo htmlspecialchars($fechaHoraDeCita($cita), ENT_QUOTES, 'UTF-8'); ?>">
                                                         <i class="fa-solid fa-ban"></i> Cancelar
                                                     </button>
                                                 </div>
@@ -297,7 +315,10 @@ $csrfToken = token_csrf_recepcionista();
                                                 <strong><?php echo htmlspecialchars($cita['odontologo_nombre'], ENT_QUOTES, 'UTF-8'); ?></strong>
                                                 <div class="text-muted small"><?php echo htmlspecialchars($cita['odontologo_especialidad'], ENT_QUOTES, 'UTF-8'); ?></div>
                                             </td>
-                                            <td data-label="Estado"><span class="badge bg-success-subtle text-success">Confirmada</span></td>
+                                            <td data-label="Estado">
+                                                <?php $citaObjeto = $citasDominio[(int) $cita['id']] ?? null; ?>
+                                                <span class="badge <?php echo htmlspecialchars($citaObjeto !== null ? $citaObjeto->getBadgeEstadoCss() : 'bg-success-subtle text-success', ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($citaObjeto !== null ? $citaObjeto->getEtiquetaEstado() : 'Confirmada', ENT_QUOTES, 'UTF-8'); ?></span>
+                                            </td>
                                             <td data-label="Acciones" class="text-center">
                                                 <div class="d-inline-flex gap-1 align-items-center justify-content-center flex-wrap">
                                                     <form action="../../app/logica_cita.php" method="POST" style="margin: 0;" onsubmit="return confirm('¿Confirmas marcar esta cita como inasistencia (No asistió)?');">
@@ -308,7 +329,7 @@ $csrfToken = token_csrf_recepcionista();
                                                             <i class="fa-solid fa-user-xmark"></i> No asistió
                                                         </button>
                                                     </form>
-                                                    <button type="button" class="action action--delete border-0" data-bs-toggle="modal" data-bs-target="#modalCancelarCita" data-id="<?php echo (int) $cita['id']; ?>" data-paciente="<?php echo htmlspecialchars($cita['paciente_nombre'], ENT_QUOTES, 'UTF-8'); ?>" data-fecha="<?php echo htmlspecialchars($cita['fecha'] . ' ' . substr((string) $cita['hora'], 0, 5), ENT_QUOTES, 'UTF-8'); ?>">
+                                                    <button type="button" class="action action--delete border-0" data-bs-toggle="modal" data-bs-target="#modalCancelarCita" data-id="<?php echo (int) $cita['id']; ?>" data-paciente="<?php echo htmlspecialchars($cita['paciente_nombre'], ENT_QUOTES, 'UTF-8'); ?>" data-fecha="<?php echo htmlspecialchars($fechaHoraDeCita($cita), ENT_QUOTES, 'UTF-8'); ?>">
                                                         <i class="fa-solid fa-ban"></i> Cancelar
                                                     </button>
                                                 </div>

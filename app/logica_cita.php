@@ -4,6 +4,7 @@ require_once __DIR__ . '/recepcionista_auth.php';
 requerir_recepcionista('../view/recepcionista/lista_recepcionista.php');
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/odontologo_catalogos.php';
+require_once __DIR__ . '/oop/repositories/CitaRepository.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../view/cita/lista_citas.php');
@@ -49,6 +50,7 @@ function traducirErrorCita(PDOException $e, string $fallback): string
 
 $accion = $_POST['accion'] ?? (isset($_POST['actualizar_cita']) ? 'confirmar' : 'registrar');
 $recepcionistaId = (int) $_SESSION['recepcionista_id'];
+$citaRepository = new CitaRepository($conexion);
 
 if ($accion === 'confirmar') {
     $citaId = filter_var($_POST['cita_id'] ?? null, FILTER_VALIDATE_INT);
@@ -62,60 +64,38 @@ if ($accion === 'confirmar') {
             $stmt = $conexion->prepare('SELECT id, nombre, especialidad FROM odontologo WHERE id = ? AND activo IS TRUE');
             $stmt->execute([$odontologoId]);
             $odontologoRow = $stmt->fetch(PDO::FETCH_ASSOC);
+            $cita = $citaRepository->buscarPorId($citaId);
 
             if (!$odontologoRow) {
                 $_SESSION['mensaje'] = 'El odontólogo seleccionado no está disponible.';
                 $_SESSION['tipo_mensaje'] = 'error';
+            } elseif ($cita === null) {
+                $_SESSION['mensaje'] = 'No se encontró la cita solicitada.';
+                $_SESSION['tipo_mensaje'] = 'error';
             } else {
-                $stmtCitaInfo = $conexion->prepare(
-                    'SELECT c.fecha, s.nombre AS servicio_nombre
-                     FROM cita c
-                     INNER JOIN servicio s ON s.id = c.servicio_id
-                     WHERE c.id = ?
-                     LIMIT 1'
-                );
-                $stmtCitaInfo->execute([$citaId]);
-                $citaRow = $stmtCitaInfo->fetch(PDO::FETCH_ASSOC);
-                $fechaCita = $citaRow['fecha'] ?? false;
-                $servicioCita = trim((string) ($citaRow['servicio_nombre'] ?? ''));
+                $stmtServicio = $conexion->prepare('SELECT nombre FROM servicio WHERE id = ? LIMIT 1');
+                $stmtServicio->execute([$cita->getServicioId()]);
+                $servicioCita = trim((string) $stmtServicio->fetchColumn());
 
-                if (!$citaRow) {
-                    $_SESSION['mensaje'] = 'No se encontró la cita solicitada.';
-                    $_SESSION['tipo_mensaje'] = 'error';
-                } elseif (!coincideEspecialidadConServicio((string) ($odontologoRow['especialidad'] ?? ''), $servicioCita)) {
-                    $_SESSION['mensaje'] = "Solo puedes asignar un odontólogo especializado en \"{$servicioCita}\". El especialista seleccionado ({$odontologoRow['nombre']}) tiene la especialidad \"{$odontologoRow['especialidad']}\" (RN-21).";
-                    $_SESSION['tipo_mensaje'] = 'error';
-                } else {
-                    $stmtConflicto = $conexion->prepare(
-                        "SELECT id FROM cita
-                         WHERE odontologo_id = ?
-                           AND fecha = ?
-                           AND id <> ?
-                           AND estado IN ('confirmada', 'completada')
-                         LIMIT 1"
-                    );
-                    $stmtConflicto->execute([$odontologoId, $fechaCita, $citaId]);
+                try {
+                    // La clase Cita valida RN-21 (especialidad 1:1) y que la cita siga pendiente.
+                    $cita->asignarOdontologo($odontologoId, (string) ($odontologoRow['especialidad'] ?? ''), $servicioCita);
+                    $cita->confirmar();
 
-                    if ($stmtConflicto->fetchColumn()) {
-                        $_SESSION['mensaje'] = "El odontólogo seleccionado ya tiene una cita asignada para el día {$fechaCita}. Cada odontólogo solo puede atender máximo 1 cita por día.";
+                    if ($citaRepository->odontologoTieneCitaEnFecha($odontologoId, $cita->getFecha(), $citaId)) {
+                        $_SESSION['mensaje'] = "El odontólogo seleccionado ya tiene una cita asignada para el día {$cita->getFecha()}. Cada odontólogo solo puede atender máximo 1 cita por día.";
                         $_SESSION['tipo_mensaje'] = 'error';
+                    } elseif ($citaRepository->guardarCambioEstado($cita, $recepcionistaId)) {
+                        $_SESSION['mensaje'] = 'La cita fue confirmada y el odontólogo especializado quedó asignado.';
+                        $_SESSION['tipo_mensaje'] = 'exito';
                     } else {
-                        $stmt = $conexion->prepare(
-                            "UPDATE cita
-                             SET odontologo_id = ?, estado = 'confirmada', recepcionista_id = ?
-                             WHERE id = ? AND estado = 'pendiente'
-                             RETURNING id"
-                        );
-                        $stmt->execute([$odontologoId, $recepcionistaId, $citaId]);
-
-                        if ($stmt->fetchColumn()) {
-                            $_SESSION['mensaje'] = 'La cita fue confirmada y el odontólogo especializado quedó asignado.';
-                            $_SESSION['tipo_mensaje'] = 'exito';
-                        } else {
-                            $_SESSION['mensaje'] = 'La cita ya no está pendiente. Actualiza la página para ver su estado.';
-                            $_SESSION['tipo_mensaje'] = 'error';
-                        }
+                        $_SESSION['mensaje'] = 'La cita ya no está pendiente. Actualiza la página para ver su estado.';
+                        $_SESSION['tipo_mensaje'] = 'error';
                     }
+                } catch (InvalidArgumentException | DomainException $e) {
+                    // Regla de negocio incumplida en la entidad Cita: se muestra el mensaje controlado.
+                    $_SESSION['mensaje'] = $e->getMessage();
+                    $_SESSION['tipo_mensaje'] = 'error';
                 }
             }
         } catch (PDOException $e) {
@@ -136,32 +116,29 @@ if ($accion === 'cancelar') {
     if ($id === false || $id === null || $id <= 0) {
         $_SESSION['mensaje'] = 'Error: el ID de la cita no es válido.';
         $_SESSION['tipo_mensaje'] = 'error';
-    } elseif ($motivoCancelacion === '') {
-        $_SESSION['mensaje'] = 'Debes indicar el motivo de cancelación.';
-        $_SESSION['tipo_mensaje'] = 'error';
     } else {
         try {
-            $stmt = $conexion->prepare(
-                "UPDATE cita
-                 SET estado = 'cancelada',
-                     motivo_cancelacion = :motivo_cancelacion,
-                     recepcionista_id = :recepcionista_id
-                 WHERE id = :id
-                   AND estado IN ('pendiente', 'confirmada')
-                 RETURNING id"
-            );
-            $stmt->execute([
-                ':motivo_cancelacion' => substr($motivoCancelacion, 0, 200),
-                ':recepcionista_id' => $recepcionistaId,
-                ':id' => $id,
-            ]);
+            $cita = $citaRepository->buscarPorId($id);
 
-            if ($stmt->fetchColumn()) {
-                $_SESSION['mensaje'] = 'La cita fue cancelada correctamente.';
-                $_SESSION['tipo_mensaje'] = 'exito';
-            } else {
-                $_SESSION['mensaje'] = 'Solo se pueden cancelar citas en estado pendiente o confirmada.';
+            if ($cita === null) {
+                $_SESSION['mensaje'] = 'No se encontró la cita solicitada.';
                 $_SESSION['tipo_mensaje'] = 'error';
+            } else {
+                try {
+                    // La clase Cita exige motivo (RN-06) y solo permite cancelar pendientes o confirmadas.
+                    $cita->cancelar($motivoCancelacion);
+
+                    if ($citaRepository->guardarCambioEstado($cita, $recepcionistaId)) {
+                        $_SESSION['mensaje'] = 'La cita fue cancelada correctamente.';
+                        $_SESSION['tipo_mensaje'] = 'exito';
+                    } else {
+                        $_SESSION['mensaje'] = 'Solo se pueden cancelar citas en estado pendiente o confirmada.';
+                        $_SESSION['tipo_mensaje'] = 'error';
+                    }
+                } catch (InvalidArgumentException | DomainException $e) {
+                    $_SESSION['mensaje'] = $e->getMessage();
+                    $_SESSION['tipo_mensaje'] = 'error';
+                }
             }
         } catch (PDOException $e) {
             error_log('Error al cancelar cita: ' . $e->getMessage());
@@ -182,25 +159,26 @@ if ($accion === 'marcar_no_show') {
         $_SESSION['tipo_mensaje'] = 'error';
     } else {
         try {
-            $stmt = $conexion->prepare(
-                "UPDATE cita
-                 SET estado = 'no_show',
-                     recepcionista_id = :recepcionista_id
-                 WHERE id = :id
-                   AND estado = 'confirmada'
-                 RETURNING id"
-            );
-            $stmt->execute([
-                ':recepcionista_id' => $recepcionistaId,
-                ':id' => $id,
-            ]);
+            $cita = $citaRepository->buscarPorId($id);
 
-            if ($stmt->fetchColumn()) {
-                $_SESSION['mensaje'] = 'La cita fue marcada como inasistencia (No asistió).';
-                $_SESSION['tipo_mensaje'] = 'exito';
-            } else {
-                $_SESSION['mensaje'] = 'Solo se puede registrar inasistencia sobre citas confirmadas.';
+            if ($cita === null) {
+                $_SESSION['mensaje'] = 'No se encontró la cita solicitada.';
                 $_SESSION['tipo_mensaje'] = 'error';
+            } else {
+                try {
+                    $cita->marcarNoAsistio();
+
+                    if ($citaRepository->guardarCambioEstado($cita, $recepcionistaId)) {
+                        $_SESSION['mensaje'] = 'La cita fue marcada como inasistencia (No asistió).';
+                        $_SESSION['tipo_mensaje'] = 'exito';
+                    } else {
+                        $_SESSION['mensaje'] = 'Solo se puede registrar inasistencia sobre citas confirmadas.';
+                        $_SESSION['tipo_mensaje'] = 'error';
+                    }
+                } catch (InvalidArgumentException | DomainException $e) {
+                    $_SESSION['mensaje'] = $e->getMessage();
+                    $_SESSION['tipo_mensaje'] = 'error';
+                }
             }
         } catch (PDOException $e) {
             error_log('Error al marcar inasistencia (no_show): ' . $e->getMessage());
