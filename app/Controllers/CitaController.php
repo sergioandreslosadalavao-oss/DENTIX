@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Dentix\Controllers;
 
+use Cita;
+use CitaRepository;
 use Dentix\Core\Controller;
 use Dentix\Core\Url;
 use Dentix\Models\CitaModel;
 use Dentix\Models\OdontologoCatalogoModel;
 use Dentix\Services\AuthService;
 use Dentix\Services\FlashService;
+use DomainException;
+use InvalidArgumentException;
 use PDOException;
 
 final class CitaController extends Controller
 {
     private CitaModel $citas;
+    private CitaRepository $repositorio;
     private AuthService $auth;
     private FlashService $flash;
 
@@ -22,6 +27,7 @@ final class CitaController extends Controller
     {
         parent::__construct($db);
         $this->citas = new CitaModel($db);
+        $this->repositorio = new CitaRepository($db);
         $this->auth = new AuthService();
         $this->flash = new FlashService();
     }
@@ -78,6 +84,17 @@ final class CitaController extends Controller
             $appointment['sin_especialista'] = $appointment['odontologos_compatibles'] === [];
         }
         unset($appointment);
+
+        // Datos de presentación que provienen de la entidad Cita (badge, etiqueta y fecha/hora legibles).
+        $entities = $this->loadCitaEntities();
+        $pending = array_map(
+            fn(array $row): array => $this->withCitaPresentation($row, $entities, Cita::ESTADO_PENDIENTE),
+            $pending
+        );
+        $confirmed = array_map(
+            fn(array $row): array => $this->withCitaPresentation($row, $entities, Cita::ESTADO_CONFIRMADA),
+            $confirmed
+        );
 
         $this->render(dirname(__DIR__, 2) . '/view/templates/cita/lista_citas.php', [
             'citasPendientes' => $pending,
@@ -161,26 +178,24 @@ final class CitaController extends Controller
             $this->flash->set('El odontólogo seleccionado no está disponible.', 'error');
             return;
         }
-        $appointment = $this->citas->appointmentForAssignment($appointmentId);
-        if (!$appointment) {
+        $appointmentData = $this->citas->appointmentForAssignment($appointmentId);
+        $cita = $this->repositorio->buscarPorId($appointmentId);
+        if (!$appointmentData || $cita === null) {
             $this->flash->set('No se encontró la cita solicitada.', 'error');
             return;
         }
-        $serviceName = trim((string) ($appointment['servicio_nombre'] ?? ''));
-        if (!OdontologoCatalogoModel::coincideEspecialidadConServicio((string) ($odontologist['especialidad'] ?? ''), $serviceName)) {
-            $this->flash->set(
-                sprintf(
-                    'Solo puedes asignar un odontólogo especializado en "%s". El especialista seleccionado (%s) tiene la especialidad "%s" (RN-21).',
-                    $serviceName,
-                    $odontologist['nombre'],
-                    $odontologist['especialidad']
-                ),
-                'error'
-            );
+        $serviceName = trim((string) ($appointmentData['servicio_nombre'] ?? ''));
+
+        try {
+            // La entidad Cita valida RN-21 (especialidad 1:1) y que la cita siga pendiente.
+            $cita->asignarOdontologo($odontologistId, (string) ($odontologist['especialidad'] ?? ''), $serviceName);
+            $cita->confirmar();
+        } catch (InvalidArgumentException | DomainException $exception) {
+            $this->flash->set($exception->getMessage(), 'error');
             return;
         }
 
-        $date = (string) $appointment['fecha'];
+        $date = $cita->getFecha();
         if ($this->citas->odontologistHasAppointment($odontologistId, $date, $appointmentId)) {
             $this->flash->set(
                 "El odontólogo seleccionado ya tiene una cita asignada para el día {$date}. Cada odontólogo solo puede atender máximo 1 cita por día.",
@@ -189,11 +204,7 @@ final class CitaController extends Controller
             return;
         }
 
-        $updated = $this->citas->confirmPending(
-            $appointmentId,
-            $odontologistId,
-            (int) $_SESSION['recepcionista_id']
-        );
+        $updated = $this->repositorio->guardarCambioEstado($cita, (int) $_SESSION['recepcionista_id']);
         $this->flash->set(
             $updated
                 ? 'La cita fue confirmada y el odontólogo especializado quedó asignado.'
@@ -208,9 +219,24 @@ final class CitaController extends Controller
         $reason = trim((string) $this->input('motivo_cancelacion', ''));
         if ($id === null) {
             $this->flash->set('Error: el ID de la cita no es válido.', 'error');
-        } elseif ($reason === '') {
-            $this->flash->set('Debes indicar el motivo de cancelación.', 'error');
-        } elseif ($this->citas->cancel($id, $reason, $receptionistId)) {
+            return;
+        }
+
+        $cita = $this->repositorio->buscarPorId($id);
+        if ($cita === null) {
+            $this->flash->set('No se encontró la cita solicitada.', 'error');
+            return;
+        }
+
+        try {
+            // La entidad Cita exige motivo (RN-06) y solo permite cancelar pendientes o confirmadas.
+            $cita->cancelar($reason);
+        } catch (InvalidArgumentException | DomainException $exception) {
+            $this->flash->set($exception->getMessage(), 'error');
+            return;
+        }
+
+        if ($this->repositorio->guardarCambioEstado($cita, $receptionistId)) {
             $this->flash->set('La cita fue cancelada correctamente.', 'exito');
         } else {
             $this->flash->set('Solo se pueden cancelar citas en estado pendiente o confirmada.', 'error');
@@ -222,7 +248,23 @@ final class CitaController extends Controller
         $id = $this->validId($this->input('id'));
         if ($id === null) {
             $this->flash->set('Error: el ID de la cita no es válido.', 'error');
-        } elseif ($this->citas->markNoShow($id, $receptionistId)) {
+            return;
+        }
+
+        $cita = $this->repositorio->buscarPorId($id);
+        if ($cita === null) {
+            $this->flash->set('No se encontró la cita solicitada.', 'error');
+            return;
+        }
+
+        try {
+            $cita->marcarNoAsistio();
+        } catch (DomainException $exception) {
+            $this->flash->set($exception->getMessage(), 'error');
+            return;
+        }
+
+        if ($this->repositorio->guardarCambioEstado($cita, $receptionistId)) {
             $this->flash->set('La cita fue marcada como inasistencia (No asistió).', 'exito');
         } else {
             $this->flash->set('Solo se puede registrar inasistencia sobre citas confirmadas.', 'error');
@@ -235,6 +277,46 @@ final class CitaController extends Controller
             'Por política de agendamiento, solo el paciente puede solicitar sus citas. Recepción gestiona exclusivamente el direccionamiento a odontólogos, confirmación, registro de inasistencia o cancelación con motivo.',
             'error'
         );
+    }
+
+    /**
+     * Entidades Cita de las solicitudes pendientes y confirmadas, indexadas por id.
+     * Si no se pueden cargar, el listado sigue funcionando con los datos de la consulta.
+     *
+     * @return array<int, Cita>
+     */
+    private function loadCitaEntities(): array
+    {
+        try {
+            return $this->repositorio->listarPorEstados([Cita::ESTADO_PENDIENTE, Cita::ESTADO_CONFIRMADA]);
+        } catch (PDOException | InvalidArgumentException $exception) {
+            error_log('Error al cargar entidades Cita: ' . $exception->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * Añade a la fila los datos de presentación que expone la entidad Cita.
+     *
+     * @param array<string,mixed> $row
+     * @param array<int, Cita> $entities
+     * @return array<string,mixed>
+     */
+    private function withCitaPresentation(array $row, array $entities, string $fallbackState): array
+    {
+        $cita = $entities[(int) ($row['id'] ?? 0)] ?? null;
+
+        $row['fecha_hora_formateada'] = $cita !== null
+            ? $cita->getFechaHoraFormateada()
+            : trim((string) ($row['fecha'] ?? '') . ' ' . substr((string) ($row['hora'] ?? ''), 0, 5));
+        $row['estado_badge_css'] = $cita !== null
+            ? $cita->getBadgeEstadoCss()
+            : Cita::badgeCssDeEstado($fallbackState);
+        $row['estado_etiqueta'] = $cita !== null
+            ? $cita->getEtiquetaEstado()
+            : Cita::etiquetaDeEstado($fallbackState);
+
+        return $row;
     }
 
     private function requireReceptionist(): void
