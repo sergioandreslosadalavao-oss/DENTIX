@@ -4,7 +4,13 @@ requerir_odontologo('login_odontologo.php');
 require_once __DIR__ . '/../../config/database.php';
 
 $odontologoId = (int) $_SESSION['odontologo_id'];
-$nombreOdontologo = $_SESSION['odontologo_nombre'] ?? 'Especialista';
+$usuarioActual = usuario_odontologo_actual();
+$nombreOdontologo = $usuarioActual
+    ? $usuarioActual->obtenerNombreMostrado()
+    : ($_SESSION['odontologo_nombre'] ?? 'Especialista');
+$rolOdontologo = $usuarioActual
+    ? $usuarioActual->obtenerRol()
+    : 'Odontólogo';
 $especialidadOdontologo = $_SESSION['odontologo_especialidad'] ?? 'Odontología';
 $consultorioOdontologo = $_SESSION['odontologo_consultorio'] ?? 'Consultorio';
 $inicialOdontologo = mb_strtoupper(mb_substr(preg_replace('/^(Dra?\.\s+)/i', '', $nombreOdontologo), 0, 1, 'UTF-8'), 'UTF-8');
@@ -241,7 +247,7 @@ $csrfToken = token_csrf_odontologo();
                             text-overflow: ellipsis;
                         ">
                             <i class="fa-solid fa-stethoscope" style="font-size: 0.65rem;"></i>
-                            <span><?php echo htmlspecialchars($especialidadOdontologo, ENT_QUOTES, 'UTF-8'); ?></span>
+                            <span><?php echo htmlspecialchars($rolOdontologo . ' · ' . $especialidadOdontologo, ENT_QUOTES, 'UTF-8'); ?></span>
                         </div>
                     </div>
                 </div>

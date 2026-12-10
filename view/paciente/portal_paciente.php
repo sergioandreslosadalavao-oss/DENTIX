@@ -17,9 +17,13 @@ $servicios = [];
 $paciente = null;
 
 try {
-    $stmt = $conexion->prepare('SELECT id, nombre FROM paciente WHERE id = ?');
+    $stmt = $conexion->prepare(
+        'SELECT id, nombre, telefono, email, cedula, fecha_nac, alergias
+         FROM paciente
+         WHERE id = ?'
+    );
     $stmt->execute([$_SESSION['paciente_id']]);
-    $paciente = $stmt->fetch();
+    $paciente = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$paciente) {
         $_SESSION = [];
@@ -34,6 +38,11 @@ try {
     http_response_code(500);
     exit('No se pudo cargar el portal de citas. Inténtalo nuevamente más tarde.');
 }
+
+$usuarioActual = usuario_paciente_actual($paciente);
+$rolPaciente = $usuarioActual ? $usuarioActual->obtenerRol() : 'Paciente';
+$nombrePacienteMostrado = $usuarioActual ? $usuarioActual->obtenerNombreMostrado() : ($paciente['nombre'] ?? '');
+$pacienteTieneAlergias = $usuarioActual ? $usuarioActual->tieneAlergias() : false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $servicioId = is_string($_POST['servicio_id'] ?? null) ? trim($_POST['servicio_id']) : '';
@@ -134,8 +143,15 @@ $horaIngresadaForm = is_string($_POST['hora'] ?? null) ? $_POST['hora'] : '';
             <span class="patient-auth-icon"><i class="fa-solid fa-calendar-plus"></i></span>
             <span class="eyebrow">Agenda DENTIX</span>
             <h1>Solicita tu cita</h1>
-            <p>Hola, <?php echo htmlspecialchars($paciente['nombre'], ENT_QUOTES, 'UTF-8'); ?>. Elige el tratamiento y el horario que prefieres; recepción asignará al odontólogo.</p>
+            <p><strong><?php echo htmlspecialchars($rolPaciente, ENT_QUOTES, 'UTF-8'); ?>:</strong> Hola, <?php echo htmlspecialchars($nombrePacienteMostrado, ENT_QUOTES, 'UTF-8'); ?>. Elige el tratamiento y el horario que prefieres; recepción asignará al odontólogo.</p>
         </div>
+
+        <?php if ($pacienteTieneAlergias): ?>
+            <div class="alert alert-warning py-2 small" role="note">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                Tu historia clínica registra alergias. Indícalas al profesional durante la atención.
+            </div>
+        <?php endif; ?>
 
         <?php if ($error !== ''): ?>
             <div class="alert alert-danger py-2 small" role="alert">

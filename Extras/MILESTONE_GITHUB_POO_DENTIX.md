@@ -62,7 +62,10 @@ DENTIX/
     │   │   ├── ServicioEspecializado.php     # (extends ServicioBase) Integrante 3
     │   │   └── Consultorio.php               # (Encapsulamiento sede/disponibilidad) Integrante 3
     │   ├── auth/                             # Sesiones y roles polimórficos
-    │   │   └── AuthSessionBase.php           # (abstract) Integrante 1
+    │   │   ├── AuthSessionBase.php           # (abstract) Integrante 1
+    │   │   ├── PacienteAuthSession.php       # (extends AuthSessionBase) Integrante 1
+    │   │   ├── OdontologoAuthSession.php     # (extends AuthSessionBase) Integrante 1
+    │   │   └── RecepcionistaAuthSession.php  # (extends AuthSessionBase) Integrante 1
     │   ├── repositories/                     # Acceso a PostgreSQL con PDO encapsulado
     │   │   └── CitaRepository.php            # Integrante 2
     │   └── reports/                          # Exportadores polimórficos
@@ -204,20 +207,31 @@ Esta tabla sirve para demostrar rápidamente al instructor dónde se aplica cada
 
 ---
 
-## 6. Reglas de Flujo de Trabajo en Git y GitHub
+## 6. Reglas de Flujo de Trabajo en Git y GitHub (`feature/* → QA → develop → main`)
 
-Para evitar sobrescribir el trabajo de los compañeros:
+Para evitar sobrescribir el trabajo de los compañeros y garantizar que todo se pruebe antes de llegar a producción, el equipo trabaja con el siguiente flujo obligatorio:
 
-1. **Nunca hacer push directo a `main`**. Cada integrante crea su propia rama desde `main` actualizado:
+```text
+feature/poo-*  ──(PR)──▶  QA  ──(PR)──▶  develop  ──(PR, solo Sergio)──▶  main
+```
+
+1. **Nunca hacer push directo a `main`, `develop` ni `QA`**. Cada integrante crea su propia rama `feature/*` desde `QA` actualizado:
    ```bash
-   git checkout main
-   git pull origin main
-   git checkout -b feature/poo-nombre-modulo
+   git fetch origin
+   git checkout -b feature/poo-nombre-modulo origin/QA
    ```
-2. **Commits claros** referenciando el número del Issue en GitHub (por ejemplo: `feat(poo): agregar clase abstracta UsuarioBase (#1)`).
-3. **Al terminar**, subir la rama y abrir un **Pull Request (PR)** hacia `main`:
+   * **Michael Steven Cardenas Ruiz (Líder):** `feature/poo-usuarios-auth`
+   * **Jose Angel Mejia Perez:** `feature/poo-citas-encapsulamiento`
+   * **Sergio Andres Losada Lavao:** `feature/poo-servicios-reportes-polimorfismo`
+2. **Commits claros** referenciando los números de Issue en GitHub (por ejemplo: `feat(poo): implementar UsuarioBase y AuthSessionBase (#1, #2)`).
+3. **Paso 1 — Pull Request hacia `QA`**:
+   * Al terminar sus 2 asignaciones, cada integrante sube su rama (`git push -u origin feature/poo-...`) y abre un **Pull Request hacia la rama `QA`**.
    * Vincular el PR al Milestone **`Módulo 1: Implementación de POO (4 Pilares) en DENTIX`**.
-   * En la descripción del PR escribir `Closes #1` (o el número de issue correspondiente) para que GitHub cierre el issue automáticamente al hacer merge.
-4. **Orden recomendado de Merge**:
-   1. Primero **Michael Steven Cardenas Ruiz (Líder)** (porque crea `app/oop/autoload.php` y las clases base de usuarios).
-   2. Luego **Jose Angel Mejia Perez** y **Sergio Andres Losada Lavao** hacen `git pull origin main` en sus ramas, prueban localmente y abren sus PRs.
+   * En la descripción del PR escribir `Closes #X` (los números de sus 2 Issues).
+4. **Paso 2 — Pull Request de `QA` → `develop`**:
+   * Una vez probados los módulos juntos en `QA` sin errores, se abre un PR de **`QA` → `develop`** para verificar que todo el sistema quede conectado e integrado correctamente.
+5. **Paso 3 — Pull Request de `develop` → `main` (exclusivo del dueño del repo)**:
+   * Solo **Sergio Andres Losada Lavao** (administrador del repositorio) revisa y fusiona **`develop` → `main`** cuando todo esté validado.
+6. **Orden recomendado para evitar conflictos**:
+   1. Primero **Michael Steven Cardenas Ruiz (Líder)** sube y fusiona `feature/poo-usuarios-auth` → `QA` (porque crea `app/oop/autoload.php`, las clases base y actualiza `view/paciente/portal_paciente.php`).
+   2. Luego **Jose Angel Mejia Perez** y **Sergio Andres Losada Lavao** actualizan desde `QA` (`git pull origin QA`) antes de abrir sus PRs hacia `QA` (especialmente Jose Angel, quien también trabaja en `view/paciente/portal_paciente.php`).
