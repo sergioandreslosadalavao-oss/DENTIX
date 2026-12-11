@@ -125,9 +125,10 @@ class Cita
 
     /**
      * ck_cita_horario: entre 08:00 y 19:30 y solo en bloques de 30 minutos.
-     * Acepta "HH:MM" o "HH:MM:SS" (con segundos en cero) y lo guarda como "HH:MM".
+     * Acepta "HH:MM" o "HH:MM:SS" (con segundos en cero) y devuelve "HH:MM".
+     * Única definición de la regla: el setter y los formularios delegan aquí.
      */
-    public function setHora(string $hora): void
+    public static function normalizarHorario(string $hora): string
     {
         $hora = trim($hora);
 
@@ -148,7 +149,22 @@ class Cita
             );
         }
 
-        $this->hora = $horaNormalizada;
+        return $horaNormalizada;
+    }
+
+    public static function esHorarioValido(string $hora): bool
+    {
+        try {
+            self::normalizarHorario($hora);
+            return true;
+        } catch (InvalidArgumentException $exception) {
+            return false;
+        }
+    }
+
+    public function setHora(string $hora): void
+    {
+        $this->hora = self::normalizarHorario($hora);
     }
 
     /**
@@ -192,14 +208,21 @@ class Cita
         $this->estado = self::ESTADO_CONFIRMADA;
     }
 
-    /** Pendiente | Confirmada → Cancelada. RN-06: el motivo es obligatorio. */
-    public function cancelar(string $motivo): void
+    /** RN-06: el motivo es obligatorio. Única definición para entidad y modelos. */
+    public static function validarMotivoCancelacion(string $motivo): string
     {
         $motivo = trim($motivo);
-
         if ($motivo === '') {
             throw new InvalidArgumentException('Debes indicar el motivo de cancelación.');
         }
+
+        return $motivo;
+    }
+
+    /** Pendiente | Confirmada → Cancelada. RN-06: el motivo es obligatorio. */
+    public function cancelar(string $motivo): void
+    {
+        $motivo = self::validarMotivoCancelacion($motivo);
         if (!in_array($this->estado, [self::ESTADO_PENDIENTE, self::ESTADO_CONFIRMADA], true)) {
             throw new DomainException('Solo se pueden cancelar citas en estado pendiente o confirmada.');
         }

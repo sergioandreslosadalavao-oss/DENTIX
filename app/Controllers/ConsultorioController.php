@@ -46,12 +46,9 @@ final class ConsultorioController extends Controller
         try {
             $action = (string) $this->input('accion', '');
             if ($action === 'crear') {
-                $name = trim(preg_replace('/\s+/u', ' ', (string) $this->input('nombre', '')) ?? '');
-                $length = function_exists('mb_strlen') ? mb_strlen($name, 'UTF-8') : strlen($name);
-                if ($name === '' || $length < 2 || $length > 30) {
-                    $this->flash->set('El nombre del consultorio debe tener entre 2 y 30 caracteres.', 'error');
-                } elseif (!preg_match('/^[\p{L}\p{N}\s\-\.#°\/]+$/u', $name)) {
-                    $this->flash->set('El nombre del consultorio contiene caracteres no permitidos.', 'error');
+                [$name, $nameError] = Consultorio::validarNombre((string) $this->input('nombre', ''));
+                if ($nameError !== null) {
+                    $this->flash->set($nameError, 'error');
                 } elseif ($this->consultorios->existsByName($name)) {
                     $this->flash->set("Ya existe un consultorio registrado con el nombre \"{$name}\".", 'error');
                 } else {

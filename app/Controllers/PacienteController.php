@@ -488,7 +488,7 @@ final class PacienteController extends Controller
         }
         $dateObject = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
         $dateValid = $dateObject !== false && $dateObject->format('Y-m-d') === $date && $date >= date('Y-m-d');
-        $timeValid = preg_match('/^(?:0[89]|1[0-9]):(?:00|30)$/', $time) === 1;
+        $timeValid = Cita::esHorarioValido($time);
         if (!$dateValid || !$timeValid) {
             return 'Elige una fecha válida y un horario entre 08:00 y 19:30, cada 30 minutos.';
         }

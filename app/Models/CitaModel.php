@@ -129,6 +129,8 @@ final class CitaModel
 
     public function cancel(int $id, string $reason, int $receptionistId): bool
     {
+        \Cita::validarMotivoCancelacion($reason);
+
         $statement = $this->db->prepare(
             "UPDATE cita
              SET estado = 'cancelada',
