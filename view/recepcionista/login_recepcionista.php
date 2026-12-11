@@ -1,3 +1,6 @@
 <?php
-header('Location: lista_recepcionista.php');
-exit;
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../app/bootstrap.php';
+(new \Dentix\Controllers\RecepcionistaController($db))->redirectToLogin();
