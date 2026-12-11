@@ -9,7 +9,9 @@ use Dentix\Core\Url;
 use Dentix\Models\ReporteModel;
 use Dentix\Services\AuthService;
 use DateTimeImmutable;
+use ExportadorReportes;
 use PDOException;
+use Recepcionista;
 
 final class ReportesController extends Controller
 {
@@ -93,6 +95,8 @@ final class ReportesController extends Controller
             'maxHorario' => $hours !== [] ? max(1, (int) $hours[0]['total']) : 1,
             'formatoExport' => (string) $this->queryParam('export', ''),
             'seccionExport' => (string) $this->queryParam('seccion', 'todos'),
+            'exportador' => ExportadorReportes::desdeFormato('xlsx'),
+            'recepcionista' => new Recepcionista(0, (string) ($_SESSION['recepcionista_nombre'] ?? '')),
             'recepcionistaNombre' => (string) ($_SESSION['recepcionista_nombre'] ?? 'Recepción DENTIX'),
             'csrfToken' => $this->auth->token(AuthService::RECEPCIONISTA),
             'queryExportBase' => http_build_query(array_filter([
@@ -103,7 +107,9 @@ final class ReportesController extends Controller
         ];
 
         if (in_array($viewData['formatoExport'], ['xlsx', 'csv', 'pdf'], true) && $error === '') {
-            $exportador = ExportadorReportes::desdeFormato($viewData['formatoExport']);
+            $exportador = $viewData['formatoExport'] === 'pdf'
+                ? ExportadorReportes::desdeFormato('pdf')
+                : $viewData['exportador'];
             $resultado = ExportadorReportes::despachar($exportador, $viewData);
             if (is_string($resultado)) {
                 echo $resultado;

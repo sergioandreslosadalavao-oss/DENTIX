@@ -335,23 +335,6 @@ final class CitaController extends Controller
 
     private function translateDatabaseError(PDOException $exception, string $fallback): string
     {
-        $raw = $exception->getMessage();
-        return match (true) {
-            (string) $exception->getCode() === '23505' =>
-                'El odontólogo ya tiene una cita en esa misma fecha y hora.',
-            str_contains($raw, 'El paciente ya cuenta con una cita') =>
-                'El paciente ya tiene una cita registrada para ese mismo día (máximo 1 cita por día).',
-            str_contains($raw, 'Deben pasar al menos 4 días') =>
-                'Deben pasar al menos 4 días completos entre citas para el mismo paciente.',
-            str_contains($raw, 'El odontólogo ya tiene una cita asignada') =>
-                'El odontólogo seleccionado ya tiene una cita asignada ese día (máximo 1 cita por odontólogo al día).',
-            str_contains($raw, 'no coincide con el servicio solicitado') || str_contains($raw, 'RN-21') =>
-                'Solo puedes asignar un odontólogo cuya especialidad coincida con el servicio solicitado por el paciente (RN-21).',
-            str_contains($raw, 'ck_cita_horario') =>
-                'El horario debe estar entre 08:00 y 19:30 en intervalos de 30 minutos.',
-            str_contains($raw, 'ck_cita_cancelacion') =>
-                'Debes ingresar un motivo de cancelación para cancelar la cita.',
-            default => $fallback,
-        };
+        return Cita::mensajeErrorBaseDatos($exception, $fallback);
     }
 }

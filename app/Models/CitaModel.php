@@ -117,6 +117,8 @@ final class CitaModel
 
     public function confirmPending(int $appointmentId, int $odontologistId, int $receptionistId): bool
     {
+        \Cita::validarIdentificadores($appointmentId, $odontologistId, $receptionistId);
+
         $statement = $this->db->prepare(
             "UPDATE cita
              SET odontologo_id = ?, estado = 'confirmada', recepcionista_id = ?
@@ -150,6 +152,8 @@ final class CitaModel
 
     public function markNoShow(int $id, int $receptionistId): bool
     {
+        \Cita::validarIdentificadores($id, $receptionistId);
+
         $statement = $this->db->prepare(
             "UPDATE cita
              SET estado = 'no_show',

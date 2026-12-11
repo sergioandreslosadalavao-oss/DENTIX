@@ -35,7 +35,7 @@
                 <a href="../cita/lista_citas.php" class="side-link"><span class="side-link__icon"><i class="fa-solid fa-calendar-days"></i></span>Citas</a>
                 <a href="../recepcionista/reportes.php" class="side-link"><span class="side-link__icon"><i class="fa-solid fa-chart-column"></i></span>Reportes</a>
             </nav>
-            <?php require __DIR__ . '/../recepcionista/boton_cerrar_sesion.php'; ?>
+            <?php require __DIR__ . '/../../recepcionista/boton_cerrar_sesion.php'; ?>
         </aside>
 
         <!-- CONTENIDO PRINCIPAL -->

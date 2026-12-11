@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dentix\Controllers;
 
+use OdontologoFormulario;
 use Dentix\Core\Controller;
 use Dentix\Core\Url;
 use Dentix\Models\OdontologoCatalogoModel;
@@ -280,35 +281,39 @@ final class OdontologoController extends Controller
             $target = $id !== null
                 ? Url::to('view/odontologo/editar_odontologo.php') . '?id=' . $id
                 : Url::to('view/odontologo/form_odontologo.php');
-            $error = '';
+            [$datos, $error] = OdontologoFormulario::validar([
+                'accion' => $action,
+                'id' => $id,
+                'nombre' => $name,
+                'especialidad' => $specialty,
+                'email' => $email,
+                'consultorio' => $room,
+                'password' => $password,
+                'activo' => $active,
+            ]);
 
-            if ($action === 'actualizar' && $id === null) {
-                $error = 'Error: el ID del odontólogo no es válido.';
-            } elseif ($name === '') {
-                $error = 'Error: el nombre es obligatorio.';
-            } elseif ($specialty === '') {
-                $error = 'Error: selecciona una especialidad válida correspondiente a uno de los servicios activos de la clínica (RN-21).';
-            } elseif ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $error = 'Error: el correo electrónico es obligatorio y debe ser válido.';
-            } elseif ($action === 'registrar' && $room === '') {
-                $error = 'Por favor, completa los campos obligatorios (Nombre, Especialidad, Consultorio libre, Correo y Contraseña).';
-            } elseif ($action === 'registrar' && ($password === '' || strlen($password) < 6 || strlen($password) > 72)) {
-                $error = 'Error: la contraseña debe tener entre 6 y 72 caracteres.';
-            } elseif ($action === 'registrar' && !in_array($room, array_column($catalogs['state']['libres'], 'nombre'), true)) {
-                $error = 'El consultorio seleccionado no está disponible o ya se encuentra ocupado por otro odontólogo activo (RN-19).';
-            } elseif (($slug = $this->slug($name)) === '') {
-                $error = 'Error: no se pudo generar el slug del odontólogo.';
-            } elseif ($this->odontologos->slugExists($slug, $id)) {
-                $error = 'Ya existe otro odontólogo con un nombre que genera el mismo slug.';
-            } elseif ($this->odontologos->emailExists($email, $id)) {
-                $error = 'Ya existe otro odontólogo registrado con ese correo electrónico.';
-            } elseif ($active && $room !== '' && ($occupant = $this->odontologos->activeRoomOccupant($room, $id)) !== false) {
-                $error = "El consultorio {$room} ya está asignado a {$occupant} (RN-19). Selecciona un consultorio libre.";
-            } elseif ($action !== 'registrar' && $action !== 'actualizar') {
-                $error = 'Error: la acción solicitada no es válida.';
+            $slug = '';
+            if ($error === null && $datos !== null) {
+                $id = $datos['id'];
+                $name = $datos['nombre'];
+                $specialty = $datos['especialidad'];
+                $room = $datos['consultorio'] ?? '';
+                $email = $datos['email'];
+                $password = $datos['password'];
+                if ($action === 'registrar' && !in_array($room, array_column($catalogs['state']['libres'], 'nombre'), true)) {
+                    $error = 'El consultorio seleccionado no está disponible o ya se encuentra ocupado por otro odontólogo activo (RN-19).';
+                } elseif (($slug = $this->slug($name)) === '') {
+                    $error = 'Error: no se pudo generar el slug del odontólogo.';
+                } elseif ($this->odontologos->slugExists($slug, $id)) {
+                    $error = 'Ya existe otro odontólogo con un nombre que genera el mismo slug.';
+                } elseif ($this->odontologos->emailExists($email, $id)) {
+                    $error = 'Ya existe otro odontólogo registrado con ese correo electrónico.';
+                } elseif ($active && $room !== '' && ($occupant = $this->odontologos->activeRoomOccupant($room, $id)) !== false) {
+                    $error = "El consultorio {$room} ya está asignado a {$occupant} (RN-19). Selecciona un consultorio libre.";
+                }
             }
 
-            if ($error !== '') {
+            if ($error !== null) {
                 $this->flash->set($error, 'error');
                 $this->redirect($target);
             }

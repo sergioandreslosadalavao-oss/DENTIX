@@ -101,7 +101,7 @@
         }
     </style>
 </head>
-<body class="admin-body" data-accent="citas">
+<body class="admin-body" data-accent="citas" data-usuario-rol="<?php echo htmlspecialchars($recepcionista->obtenerRol(), ENT_QUOTES, 'UTF-8'); ?>" data-export-tipo="<?php echo htmlspecialchars($exportador->obtenerTipoContenido(), ENT_QUOTES, 'UTF-8'); ?>">
     <div class="page-progress"><span class="page-progress__bar"></span></div>
     <div class="app-shell">
 
@@ -123,7 +123,7 @@
                 <a href="../cita/lista_citas.php" class="side-link"><span class="side-link__icon"><i class="fa-solid fa-calendar-days"></i></span>Citas</a>
                 <a href="reportes.php" class="side-link is-active"><span class="side-link__icon"><i class="fa-solid fa-chart-column"></i></span>Reportes</a>
             </nav>
-            <?php require __DIR__ . '/boton_cerrar_sesion.php'; ?>
+            <?php require __DIR__ . '/../../recepcionista/boton_cerrar_sesion.php'; ?>
         </aside>
 
         <!-- CONTENIDO PRINCIPAL -->
@@ -180,7 +180,7 @@
                             <a href="reportes.php?<?php echo htmlspecialchars($queryExportBase . '&seccion=resumen', ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-outline-success btn-sm rounded-3 fw-semibold" title="Descargar solo el Resumen de KPIs y Líderes en Excel (.xlsx)">
                                 <i class="fa-solid fa-file-excel me-1"></i> Resumen KPIs (Excel)
                             </a>
-                            <a href="reportes.php?<?php echo htmlspecialchars($queryExportBase . '&seccion=todos', ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-success btn-sm rounded-3 fw-semibold text-white" title="Descargar reporte consolidado en Excel (.xlsx) con 5 hojas diseñadas">
+                            <a href="reportes.php?<?php echo htmlspecialchars($queryExportBase . '&seccion=todos', ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-success btn-sm rounded-3 fw-semibold text-white" title="Descargar reporte consolidado en Excel (.xlsx) con 5 hojas diseñadas — <?php echo htmlspecialchars($exportador->obtenerNombreArchivo(), ENT_QUOTES, 'UTF-8'); ?>">
                                 <i class="fa-solid fa-file-excel me-1"></i> Exportar Todo (Excel)
                             </a>
                         </div>
