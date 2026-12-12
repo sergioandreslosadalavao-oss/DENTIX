@@ -45,7 +45,7 @@ Todas las observaciones registradas en la evaluación previa fueron corregidas y
 | **4. Arquitectura y Calidad** | Carpeta `assests` mal escrita; script BD sin extensión `.sql`. | Carpeta corregida a `assets/`, script renombrado a `database/citas_odontologicas.sql`, arquitectura limpia en 4 capas y contenedorización con `Dockerfile`. |
 | **5 y 7. Manuales** | Manuales en Markdown sin capturas de pantalla. | Manuales oficiales en **Word (`.docx`)** con capturas y diagramas embebidos ([`MANUAL_USUARIO.docx`](manuales/MANUAL_USUARIO.docx) y [`MANUAL_TECNICO.docx`](manuales/MANUAL_TECNICO.docx)) + Manual Interactivo web. |
 | **8. MER + Script BD** | MER solo en imagen suelta `.png` y script con `DROP ... CASCADE`. | [`Extras/MER.docx`](Extras/MER.docx) en Word + script seguro e idempotente sin `DROP ... CASCADE` (reinicio aislado en `reset_laboratorio.sql`). |
-| **9. Video Demostrativo** | Video suelto fuera del aplicativo. | Comercial HD (`comercial_dentix.mp4`) en el Hero y video explicativo SENA (`demo_dentix.mp4`) embebidos directamente en [`index.php`](index.php). |
+| **9. Video Demostrativo** | Video suelto fuera del aplicativo. | Comercial HD (`VIDEO_PUBLICIDAD_DENTIX.mp4`) en el Hero y video explicativo SENA (`demo_dentix.mp4`) embebidos directamente en [`index.php`](index.php). |
 | **10. PAC y Evidencias** | Casos sin resultados ni evidencias reales ejecutadas. | [`Extras/PAC_v2.3.docx`](Extras/PAC_v2.3.docx) completo con **69 casos (`TC-01`–`TC-69`)** ejecutados y documentados en 9 columnas + [`LOG_ERRORES_Y_SUGERENCIAS.docx`](Extras/LOG_ERRORES_Y_SUGERENCIAS.docx). |
 | **11. Pitch e Idioma** | Selector de idioma inoperante y precio de licenciamiento sin justificar. | Motor `ES ↔ EN` + `COP ↔ USD` 100 % operativo en toda la web y justificación técnica/financiera en SRS 10.5 y `GUION_PITCH_Y_DEFENSA_DENTIX.docx`. |
 
@@ -106,7 +106,7 @@ DENTIX/
 │   │   ├── admin-animations.js               # Interacciones y animaciones del panel administrativo
 │   │   └── animaciones.js                    # Utilidades visuales complementarias
 │   └── video/
-│       ├── comercial_dentix.mp4              # Comercial publicitario oficial HD en el cuadro interactivo del Hero
+│       ├── VIDEO_PUBLICIDAD_DENTIX.mp4       # Comercial publicitario oficial HD en el cuadro interactivo del Hero
 │       └── demo_dentix.mp4                   # Video explicativo de los aprendices SENA integrado en index.php (#video-demo)
 │
 ├── config/                                   # Configuración de Conexión a PostgreSQL

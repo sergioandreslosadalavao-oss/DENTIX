@@ -118,7 +118,7 @@
                     <div class="hero-card__art hero-card__art--video">
                         <button type="button" class="hero-video-trigger" id="heroVideoTrigger" aria-label="Reproducir comercial oficial DENTIX">
                             <video id="heroPreviewVideo" class="hero-video-trigger__preview" autoplay muted loop playsinline preload="auto">
-                                <source src="assets/video/comercial_dentix.mp4?v=20261121-com" type="video/mp4">
+                                <source src="assets/video/VIDEO_PUBLICIDAD_DENTIX.mp4?v=20261212-pub" type="video/mp4">
                             </video>
                             <span class="hero-video-trigger__scrim" aria-hidden="true"></span>
                             <span class="hero-video-trigger__play" aria-hidden="true">
@@ -735,7 +735,7 @@
                     <strong id="dentixCinemaTitle">Video Oficial DENTIX · HD</strong>
                 </div>
                 <div class="dentix-cinema-modal__head-actions">
-                    <a href="assets/video/comercial_dentix.mp4?v=20261121-com" download="DENTIX_Comercial_Oficial.mp4" class="dentix-cinema-modal__dl">
+                    <a href="assets/video/VIDEO_PUBLICIDAD_DENTIX.mp4?v=20261212-pub" download="DENTIX_Publicidad_Oficial.mp4" class="dentix-cinema-modal__dl">
                         <i class="fa-solid fa-download" aria-hidden="true"></i> Descargar Video (MP4)
                     </a>
                     <button type="button" class="dentix-cinema-modal__close" id="dentixCinemaClose" aria-label="Cerrar reproductor">
@@ -745,7 +745,7 @@
             </div>
             <div class="dentix-cinema-modal__stage">
                 <video id="dentixCinemaVideo" class="dentix-cinema-modal__video" controls playsinline preload="metadata">
-                    <source src="assets/video/comercial_dentix.mp4?v=20261121-com" type="video/mp4">
+                    <source src="assets/video/VIDEO_PUBLICIDAD_DENTIX.mp4?v=20261212-pub" type="video/mp4">
                     Tu navegador no soporta la reproducción de video HTML5.
                 </video>
             </div>
