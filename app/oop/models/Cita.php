@@ -127,6 +127,11 @@ class Cita
      */
     public function setHora(string $hora): void
     {
+        $this->hora = self::normalizarHorario($hora);
+    }
+
+    public static function normalizarHorario(string $hora): string
+    {
         $hora = trim($hora);
 
         if (!preg_match('/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/', $hora, $partes)) {
@@ -146,7 +151,52 @@ class Cita
             );
         }
 
-        $this->hora = $horaNormalizada;
+        return $horaNormalizada;
+    }
+
+    public static function esHorarioValido(string $hora): bool
+    {
+        try {
+            self::normalizarHorario($hora);
+            return true;
+        } catch (InvalidArgumentException) {
+            return false;
+        }
+    }
+
+    public static function validarIdentificadores(int ...$ids): void
+    {
+        foreach ($ids as $id) {
+            if ($id <= 0) {
+                throw new InvalidArgumentException('Identificador inválido para la operación sobre la cita.');
+            }
+        }
+    }
+
+    public static function validarMotivoCancelacion(string $motivo): string
+    {
+        $motivo = trim($motivo);
+        if ($motivo === '') {
+            throw new InvalidArgumentException('Debes indicar el motivo de cancelación.');
+        }
+
+        return mb_substr($motivo, 0, self::LONGITUD_MAX_MOTIVO);
+    }
+
+    public static function mensajeErrorBaseDatos(Throwable $exception, string $fallback): string
+    {
+        $mensaje = $exception->getMessage();
+        if (str_contains($mensaje, 'ck_cita_horario')) {
+            return 'El horario debe estar entre 08:00 y 19:30 en intervalos de 30 minutos.';
+        }
+        if (str_contains($mensaje, 'RN-21')) {
+            return 'Solo puedes asignar un odontólogo cuya especialidad coincida con el servicio solicitado por el paciente (RN-21).';
+        }
+        if ((string) $exception->getCode() === '23505' || str_contains($mensaje, '23505')) {
+            return 'El odontólogo ya tiene una cita en esa misma fecha y hora.';
+        }
+
+        return $fallback;
     }
 
     /**
@@ -195,16 +245,12 @@ class Cita
     /** Pendiente | Confirmada → Cancelada. RN-06: el motivo es obligatorio. */
     public function cancelar(string $motivo): void
     {
-        $motivo = trim($motivo);
-
-        if ($motivo === '') {
-            throw new InvalidArgumentException('Debes indicar el motivo de cancelación.');
-        }
+        $motivoValidado = self::validarMotivoCancelacion($motivo);
         if (!in_array($this->estado, [self::ESTADO_PENDIENTE, self::ESTADO_CONFIRMADA], true)) {
             throw new DomainException('Solo se pueden cancelar citas en estado pendiente o confirmada.');
         }
 
-        $this->motivoCancelacion = mb_substr($motivo, 0, self::LONGITUD_MAX_MOTIVO);
+        $this->motivoCancelacion = $motivoValidado;
         $this->estado = self::ESTADO_CANCELADA;
     }
 
@@ -283,24 +329,36 @@ class Cita
     /** Etiqueta legible del estado para mostrar en las tablas. */
     public function getEtiquetaEstado(): string
     {
-        return match ($this->estado) {
+        return self::etiquetaDeEstado($this->estado);
+    }
+
+    public static function etiquetaDeEstado(string $estado): string
+    {
+        return match ($estado) {
             self::ESTADO_PENDIENTE  => 'Pendiente',
             self::ESTADO_CONFIRMADA => 'Confirmada',
             self::ESTADO_FINALIZADA => 'Finalizada',
             self::ESTADO_NO_ASISTIO => 'No asistió',
             self::ESTADO_CANCELADA  => 'Cancelada',
+            default                 => ucfirst($estado),
         };
     }
 
     /** Clases Bootstrap del badge de estado para las tablas HTML. */
     public function getBadgeEstadoCss(): string
     {
-        return match ($this->estado) {
+        return self::badgeCssDeEstado($this->estado);
+    }
+
+    public static function badgeCssDeEstado(string $estado): string
+    {
+        return match ($estado) {
             self::ESTADO_PENDIENTE  => 'bg-warning-subtle text-warning-emphasis',
             self::ESTADO_CONFIRMADA => 'bg-success-subtle text-success',
             self::ESTADO_FINALIZADA => 'bg-primary-subtle text-primary',
             self::ESTADO_NO_ASISTIO => 'bg-secondary-subtle text-secondary',
             self::ESTADO_CANCELADA  => 'bg-danger-subtle text-danger',
+            default                 => 'bg-secondary-subtle text-secondary',
         };
     }
 
