@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Autocargador de clases del módulo app/oop/ (models, auth, contracts, repositories, reports).
+ */
+
 if (!defined('MB_CASE_UPPER')) {
     define('MB_CASE_UPPER', 0);
     define('MB_CASE_LOWER', 1);

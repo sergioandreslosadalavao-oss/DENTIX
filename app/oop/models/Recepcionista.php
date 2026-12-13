@@ -1,5 +1,8 @@
 <?php
 
+/**
+ * Entidad Recepcionista. Extiende UsuarioBase con el rol y ruta del panel administrativo.
+ */
 class Recepcionista extends UsuarioBase
 {
     public function obtenerRol(): string

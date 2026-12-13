@@ -1,5 +1,6 @@
 <?php
 
+/** Sesión autenticada para el rol Paciente (`paciente_id`). */
 class PacienteAuthSession extends AuthSessionBase
 {
     protected function claveUsuario(): string

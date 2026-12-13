@@ -1,5 +1,8 @@
 <?php
 
+/**
+ * Entidad Odontologo. Extiende UsuarioBase, encapsula especialidad/consultorio y aplica título Dr./Dra. (RN-22).
+ */
 class Odontologo extends UsuarioBase
 {
     private $especialidad;

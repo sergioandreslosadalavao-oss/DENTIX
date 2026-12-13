@@ -1,5 +1,8 @@
 <?php
 
+/**
+ * Entidad Paciente. Extiende UsuarioBase y encapsula sus datos clínicos y personales.
+ */
 class Paciente extends UsuarioBase
 {
     private $cedula;
