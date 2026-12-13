@@ -165,7 +165,7 @@
                                     <a href="historial_finalizadas.php" class="btn btn-light btn-sm border" title="Limpiar búsqueda"><i class="fa-solid fa-xmark"></i></a>
                                 <?php endif; ?>
                             </form>
-                            <span class="row-id" title="Total en historial"><?php echo count($citasFinalizadas); ?></span>
+                            <span class="row-id" title="Total en historial"><?php echo count($citasFinalizadas ?? $citasFiltradas ?? []); ?></span>
                         </div>
                     </div>
 
