@@ -1,13 +1,10 @@
 <?php
 
 /**
- * [AYUDA POO — PILARES: HERENCIA + ENCAPSULAMIENTO + POLIMORFISMO]
- * - Herencia (`extends UsuarioBase`): hereda id, nombre, correo, teléfono y sus getters.
- * - Encapsulamiento (`private`): protege cédula, fecha de nacimiento, alergias y términos.
+ * Entidad Paciente. Extiende UsuarioBase y encapsula sus datos clínicos y personales.
  */
 class Paciente extends UsuarioBase
 {
-    // Datos exclusivos del paciente (solo accesibles desde esta clase mediante getters/métodos).
     private $cedula;
     private $fechaNacimiento;
     private $alergias;
@@ -23,7 +20,6 @@ class Paciente extends UsuarioBase
         ?string $alergias = null,
         bool $aceptoTerminos = false
     ) {
-        // Llama al constructor del padre (UsuarioBase) para guardar datos comunes y aplicar Title Case.
         parent::__construct($id, $nombre, $correo, $telefono);
         $this->cedula = $cedula !== null ? trim($cedula) : null;
         $this->fechaNacimiento = $fechaNacimiento !== null && trim($fechaNacimiento) !== ''
@@ -76,7 +72,6 @@ class Paciente extends UsuarioBase
         }
     }
 
-    // [PILAR 4: POLIMORFISMO] Sobrescribe los 3 métodos abstractos del padre con datos propios de Paciente.
     public function obtenerRol(): string
     {
         return 'Paciente';

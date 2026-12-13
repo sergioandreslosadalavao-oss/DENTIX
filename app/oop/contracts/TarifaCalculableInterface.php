@@ -1,8 +1,7 @@
 <?php
 
 /**
- * [AYUDA POO — PILAR 4: POLIMORFISMO CON INTERFACES]
- * Contrato obligatorio para cualquier servicio odontológico: garantiza calcular COP, USD y categoría.
+ * Contrato polimórfico para el cálculo de tarifas de los servicios odontológicos.
  */
 interface TarifaCalculableInterface
 {

@@ -1,9 +1,7 @@
 <?php
 
 /**
- * [AYUDA POO — PILARES: HERENCIA + POLIMORFISMO]
- * - Herencia (`extends UsuarioBase`): toma todos los datos comunes sin repetir código.
- * - Polimorfismo: responde con su propio rol ("Recepcionista") y ruta de panel administrativo.
+ * Entidad Recepcionista. Extiende UsuarioBase con el rol y ruta del panel administrativo.
  */
 class Recepcionista extends UsuarioBase
 {

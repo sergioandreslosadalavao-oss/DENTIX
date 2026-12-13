@@ -1,13 +1,10 @@
 <?php
 
 /**
- * [AYUDA POO — PILARES: HERENCIA + ENCAPSULAMIENTO + POLIMORFISMO]
- * - Herencia (`extends UsuarioBase`): reutiliza id, nombre, correo y teléfono.
- * - Polimorfismo: sobrescribe obtenerNombreMostrado() para anteponer "Dr." o "Dra." (RN-22).
+ * Entidad Odontologo. Extiende UsuarioBase, encapsula especialidad/consultorio y aplica título Dr./Dra. (RN-22).
  */
 class Odontologo extends UsuarioBase
 {
-    // Datos exclusivos del odontólogo (encapsulados con `private`).
     private $especialidad;
     private $consultorioId;
     private $slugPublico;
@@ -52,7 +49,6 @@ class Odontologo extends UsuarioBase
         return 'view/odontologo/panel_odontologo.php';
     }
 
-    // [POLIMORFISMO — RN-22] Misma firma que en UsuarioBase, pero aquí agrega automáticamente Dr. / Dra.
     public function obtenerNombreMostrado(): string
     {
         $nombre = trim($this->nombre);

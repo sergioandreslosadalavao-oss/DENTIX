@@ -1,9 +1,7 @@
 <?php
 
 /**
- * [AYUDA POO — PILAR 4: POLIMORFISMO CON INTERFACES]
- * Contrato obligatorio para los exportadores de reportes de DENTIX (Excel, PDF, etc.).
- * Cualquier clase que use `implements ExportableInterface` garantiza tener estos 3 métodos.
+ * Contrato polimórfico para los exportadores de reportes de DENTIX (Excel, PDF, etc.).
  */
 interface ExportableInterface
 {

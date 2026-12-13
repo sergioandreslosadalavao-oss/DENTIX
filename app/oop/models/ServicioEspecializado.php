@@ -1,9 +1,8 @@
 <?php
 
 /**
- * [AYUDA POO — HERENCIA + ENCAPSULAMIENTO + POLIMORFISMO]
- * Hereda de ServicioBase, encapsula `$recargoClinico` (`private`) y sobrescribe
- * `calcularPrecioCop()` sumando el recargo sobre `parent::calcularPrecioCop()`.
+ * Servicio de especialidad clínica (ortodoncia, endodoncia, cirugía).
+ * Sobrescribe el cálculo de tarifa para aplicar el recargo clínico.
  */
 final class ServicioEspecializado extends ServicioBase
 {

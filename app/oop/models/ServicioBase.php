@@ -1,10 +1,8 @@
 <?php
 
 /**
- * [AYUDA POO — PILARES: ABSTRACCIÓN + ENCAPSULAMIENTO + POLIMORFISMO]
- * - `abstract class ServicioBase implements TarifaCalculableInterface`: molde común para servicios.
- * - Encapsula `$precioBase` y `$duracionMinutos` como `private` (impide valores <= 0 en sus setters).
- * - `desdeRegistro()` actúa como fábrica: devuelve ServicioGeneral o ServicioEspecializado según el nombre.
+ * Servicio odontológico base: encapsula tarifa y duración, y define el contrato
+ * de cálculo compartido por las subclases (herencia y polimorfismo).
  */
 abstract class ServicioBase implements TarifaCalculableInterface
 {

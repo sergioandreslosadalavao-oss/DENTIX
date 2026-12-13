@@ -1,6 +1,6 @@
 <?php
 
-/** [AYUDA POO — HERENCIA/POLIMORFISMO] Sesión concreta para el rol Odontólogo (`$_SESSION['odontologo_id']`). */
+/** Sesión autenticada para el rol Odontólogo (`odontologo_id`). */
 class OdontologoAuthSession extends AuthSessionBase
 {
     protected function claveUsuario(): string

@@ -1,8 +1,7 @@
 <?php
 
 /**
- * [AYUDA POO — HERENCIA + POLIMORFISMO]
- * Hereda tarifa y validaciones de ServicioBase; define su categoría como "Odontología General".
+ * Servicio de odontología general (limpieza, valoración, consulta).
  */
 final class ServicioGeneral extends ServicioBase
 {
