@@ -137,6 +137,7 @@ final class OdontologoController extends Controller
             'consultorioOdontologo' => (string) ($_SESSION['odontologo_consultorio'] ?? 'Consultorio'),
             'inicialOdontologo' => mb_strtoupper(mb_substr(preg_replace('/^(Dra?\.\s+)/i', '', $name), 0, 1, 'UTF-8'), 'UTF-8'),
             'busquedaHistorial' => $search,
+            'citasFinalizadas' => $completed,
             'citasFiltradas' => $this->filterHistory($completed, $search, true),
             'csrfToken' => $this->auth->token(AuthService::ODONTOLOGO),
         ]);
