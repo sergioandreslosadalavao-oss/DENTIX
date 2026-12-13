@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Clase base abstracta para los usuarios autenticables de DENTIX.
+ * Centraliza los atributos comunes y exige que cada rol defina su presentación y dashboard.
+ */
 abstract class UsuarioBase
 {
     protected $id;

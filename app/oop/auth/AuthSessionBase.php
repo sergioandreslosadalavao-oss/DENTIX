@@ -1,5 +1,8 @@
 <?php
 
+/**
+ * Base abstracta para la gestión de sesiones seguras y validación de rol por módulo.
+ */
 abstract class AuthSessionBase
 {
     abstract protected function claveUsuario(): string;
