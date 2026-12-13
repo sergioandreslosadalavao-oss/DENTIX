@@ -41,7 +41,6 @@ function assert_same(mixed $expected, mixed $actual, string $message = ''): void
     }
 }
 
-define('DENTIX_TESTING', true);
 require_once __DIR__ . '/../app/bootstrap.php';
 require_once __DIR__ . '/support/FakeDatabase.php';
 
