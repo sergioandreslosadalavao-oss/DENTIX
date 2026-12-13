@@ -1,7 +1,5 @@
 <?php
 
-use Dentix\Models\OdontologoCatalogoModel;
-
 /**
  * Cita — Entidad de dominio con ENCAPSULAMIENTO ESTRICTO (Módulo 1 POO, issue #4).
  *
@@ -125,10 +123,9 @@ class Cita
 
     /**
      * ck_cita_horario: entre 08:00 y 19:30 y solo en bloques de 30 minutos.
-     * Acepta "HH:MM" o "HH:MM:SS" (con segundos en cero) y devuelve "HH:MM".
-     * Única definición de la regla: el setter y los formularios delegan aquí.
+     * Acepta "HH:MM" o "HH:MM:SS" (con segundos en cero) y lo guarda como "HH:MM".
      */
-    public static function normalizarHorario(string $hora): string
+    public function setHora(string $hora): void
     {
         $hora = trim($hora);
 
@@ -149,22 +146,7 @@ class Cita
             );
         }
 
-        return $horaNormalizada;
-    }
-
-    public static function esHorarioValido(string $hora): bool
-    {
-        try {
-            self::normalizarHorario($hora);
-            return true;
-        } catch (InvalidArgumentException $exception) {
-            return false;
-        }
-    }
-
-    public function setHora(string $hora): void
-    {
-        $this->hora = self::normalizarHorario($hora);
+        $this->hora = $horaNormalizada;
     }
 
     /**
@@ -180,8 +162,10 @@ class Cita
             throw new InvalidArgumentException('Selecciona un odontólogo válido para la cita.');
         }
 
-        // Una sola definición de RN-21 en todo el proyecto (OdontologoCatalogoModel).
-        if (!OdontologoCatalogoModel::coincideEspecialidadConServicio($especialidadOdontologo, $nombreServicio)) {
+        $claveEspecialidad = self::normalizarClave($especialidadOdontologo);
+        $claveServicio = self::normalizarClave($nombreServicio);
+
+        if ($claveEspecialidad === '' || $claveEspecialidad !== $claveServicio) {
             throw new InvalidArgumentException(
                 "Solo puedes asignar un odontólogo especializado en \"{$nombreServicio}\". "
                 . "El especialista seleccionado tiene la especialidad \"{$especialidadOdontologo}\" (RN-21)."
@@ -208,26 +192,19 @@ class Cita
         $this->estado = self::ESTADO_CONFIRMADA;
     }
 
-    /** RN-06: el motivo es obligatorio. Única definición para entidad y modelos. */
-    public static function validarMotivoCancelacion(string $motivo): string
-    {
-        $motivo = trim($motivo);
-        if ($motivo === '') {
-            throw new InvalidArgumentException('Debes indicar el motivo de cancelación.');
-        }
-
-        return $motivo;
-    }
-
     /** Pendiente | Confirmada → Cancelada. RN-06: el motivo es obligatorio. */
     public function cancelar(string $motivo): void
     {
-        $motivo = self::validarMotivoCancelacion($motivo);
+        $motivo = trim($motivo);
+
+        if ($motivo === '') {
+            throw new InvalidArgumentException('Debes indicar el motivo de cancelación.');
+        }
         if (!in_array($this->estado, [self::ESTADO_PENDIENTE, self::ESTADO_CONFIRMADA], true)) {
             throw new DomainException('Solo se pueden cancelar citas en estado pendiente o confirmada.');
         }
 
-        $this->motivoCancelacion = mb_substr($motivo, 0, self::LONGITUD_MAX_MOTIVO, 'UTF-8');
+        $this->motivoCancelacion = mb_substr($motivo, 0, self::LONGITUD_MAX_MOTIVO);
         $this->estado = self::ESTADO_CANCELADA;
     }
 
@@ -306,38 +283,24 @@ class Cita
     /** Etiqueta legible del estado para mostrar en las tablas. */
     public function getEtiquetaEstado(): string
     {
-        return self::etiquetaDeEstado($this->estado);
-    }
-
-    /** Clases Bootstrap del badge de estado para las tablas HTML. */
-    public function getBadgeEstadoCss(): string
-    {
-        return self::badgeCssDeEstado($this->estado);
-    }
-
-    /** Etiqueta legible de un estado (útil cuando la vista aún no tiene el objeto Cita). */
-    public static function etiquetaDeEstado(string $estado): string
-    {
-        return match ($estado) {
+        return match ($this->estado) {
             self::ESTADO_PENDIENTE  => 'Pendiente',
             self::ESTADO_CONFIRMADA => 'Confirmada',
             self::ESTADO_FINALIZADA => 'Finalizada',
             self::ESTADO_NO_ASISTIO => 'No asistió',
             self::ESTADO_CANCELADA  => 'Cancelada',
-            default                 => ucfirst($estado),
         };
     }
 
-    /** Clases Bootstrap del badge de un estado. */
-    public static function badgeCssDeEstado(string $estado): string
+    /** Clases Bootstrap del badge de estado para las tablas HTML. */
+    public function getBadgeEstadoCss(): string
     {
-        return match ($estado) {
+        return match ($this->estado) {
             self::ESTADO_PENDIENTE  => 'bg-warning-subtle text-warning-emphasis',
             self::ESTADO_CONFIRMADA => 'bg-success-subtle text-success',
             self::ESTADO_FINALIZADA => 'bg-primary-subtle text-primary',
             self::ESTADO_NO_ASISTIO => 'bg-secondary-subtle text-secondary',
             self::ESTADO_CANCELADA  => 'bg-danger-subtle text-danger',
-            default                 => 'bg-secondary-subtle text-secondary',
         };
     }
 
@@ -349,37 +312,19 @@ class Cita
         return ($fecha !== false ? $fecha->format('d/m/Y') : $this->fecha) . ' ' . $this->hora;
     }
 
-    /** Valida identificadores antes de tocar la base de datos, sin cambiar firmas públicas. */
-    public static function validarIdentificadores(int ...$ids): void
+    // ------------------------------------------------------------------
+    // Utilidades internas
+    // ------------------------------------------------------------------
+
+    /** Misma normalización que `normalizarClaveCatalogo()` (sin acentos, minúsculas, sin espacios dobles). */
+    private static function normalizarClave(string $texto): string
     {
-        foreach ($ids as $id) {
-            if ($id <= 0) {
-                throw new InvalidArgumentException('Los identificadores de la cita deben ser mayores a 0.');
-            }
+        $texto = trim(preg_replace('/\s+/u', ' ', $texto) ?? $texto);
+        $convertido = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $texto);
+        if ($convertido !== false) {
+            $texto = $convertido;
         }
-    }
 
-    /** Traducción única de los errores de base de datos de citas para los controladores. */
-    public static function mensajeErrorBaseDatos(PDOException $exception, string $fallback): string
-    {
-        $raw = $exception->getMessage();
-
-        return match (true) {
-            (string) $exception->getCode() === '23505' =>
-                'El odontólogo ya tiene una cita en esa misma fecha y hora.',
-            str_contains($raw, 'El paciente ya cuenta con una cita') =>
-                'El paciente ya tiene una cita registrada para ese mismo día (máximo 1 cita por día).',
-            str_contains($raw, 'Deben pasar al menos 4 días') =>
-                'Deben pasar al menos 4 días completos entre citas para el mismo paciente.',
-            str_contains($raw, 'El odontólogo ya tiene una cita asignada') =>
-                'El odontólogo seleccionado ya tiene una cita asignada ese día (máximo 1 cita por odontólogo al día).',
-            str_contains($raw, 'no coincide con el servicio solicitado') || str_contains($raw, 'RN-21') =>
-                'Solo puedes asignar un odontólogo cuya especialidad coincida con el servicio solicitado por el paciente (RN-21).',
-            str_contains($raw, 'ck_cita_horario') =>
-                'El horario debe estar entre 08:00 y 19:30 en intervalos de 30 minutos.',
-            str_contains($raw, 'ck_cita_cancelacion') =>
-                'Debes ingresar un motivo de cancelación para cancelar la cita.',
-            default => $fallback,
-        };
+        return strtolower($texto);
     }
 }
