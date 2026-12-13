@@ -3,8 +3,9 @@
 use Dentix\Services\ReporteXlsxExporter;
 
 /**
- * Exportador polimórfico a Excel (.xlsx) que envuelve la lógica existente
- * de ReporteXlsxExporter y, a través de ella, de app/xlsx_writer.php.
+ * [AYUDA POO — POLIMORFISMO (`implements ExportableInterface`)]
+ * Exportador a Excel (.xlsx): envuelve `ReporteXlsxExporter` y `app/xlsx_writer.php`
+ * cumpliendo exactamente los 3 métodos de ExportableInterface.
  */
 final class ReporteExcel implements ExportableInterface
 {

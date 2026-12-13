@@ -1,8 +1,9 @@
 <?php
 
 /**
- * Despachador polimórfico de reportes: elige el exportador según el formato
- * y lo invoca únicamente por el contrato ExportableInterface.
+ * [AYUDA POO — POLIMORFISMO PURO EN ACCIÓN]
+ * Recibe cualquier objeto que cumpla `ExportableInterface` (`ReporteExcel` o `ReportePdf`)
+ * y llama `$exportador->generar($datos)` sin importar qué formato sea por dentro.
  */
 final class ExportadorReportes
 {

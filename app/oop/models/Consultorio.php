@@ -1,8 +1,9 @@
 <?php
 
 /**
- * Consultorio de DENTIX. Encapsula su identificación, sede y disponibilidad,
- * y centraliza la regla RN-20 de eliminación.
+ * [AYUDA POO — PILAR 2: ENCAPSULAMIENTO]
+ * Todas sus propiedades son `private` (`id`, `codigo`, `sede`, `ocupado`, `odontologoAsignado`).
+ * Centraliza la regla RN-20 en `puedeEliminarse()`: solo permite borrar si está libre y sin odontólogo.
  */
 class Consultorio
 {

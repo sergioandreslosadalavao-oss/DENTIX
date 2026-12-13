@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * [AYUDA POO — PILAR 1: ABSTRACCIÓN + HERENCIA]
+ * - Molde abstracto para manejar sesiones seguras (cookies HttpOnly/SameSite) y validación de rol.
+ * - Sus 3 hijas (PacienteAuthSession, OdontologoAuthSession, RecepcionistaAuthSession)
+ *   solo definen qué clave de $_SESSION usan y qué rol representan.
+ */
 abstract class AuthSessionBase
 {
     abstract protected function claveUsuario(): string;

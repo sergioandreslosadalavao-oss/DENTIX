@@ -1,12 +1,20 @@
 <?php
 
+/**
+ * [AYUDA POO — PILAR 1: ABSTRACCIÓN]
+ * - Qué es: molde general (`abstract class`) para cualquier usuario de DENTIX.
+ * - Regla clave: NO se puede hacer `new UsuarioBase()` directamente; solo sirve
+ *   para que hereden de ella Paciente, Odontologo y Recepcionista.
+ */
 abstract class UsuarioBase
 {
+    // [PILAR 2: ENCAPSULAMIENTO] `protected` = solo esta clase y sus hijas pueden leer/modificar estos datos.
     protected $id;
     protected $nombre;
     protected $correo;
     protected $telefono;
 
+    // Constructor: se ejecuta automáticamente al crear cualquier hijo (`parent::__construct(...)`).
     public function __construct($id, ?string $nombre, ?string $correo = null, ?string $telefono = null)
     {
         $this->id = $id === null ? null : (int) $id;
@@ -66,6 +74,7 @@ abstract class UsuarioBase
         return $this->telefono;
     }
 
+    // [PILAR 4: POLIMORFISMO] Métodos `abstract`: obligan a cada clase hija a responder a su manera.
     abstract public function obtenerRol(): string;
 
     abstract public function obtenerRutaDashboard(): string;

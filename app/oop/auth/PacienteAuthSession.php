@@ -1,5 +1,6 @@
 <?php
 
+/** [AYUDA POO — HERENCIA/POLIMORFISMO] Sesión concreta para el rol Paciente (`$_SESSION['paciente_id']`). */
 class PacienteAuthSession extends AuthSessionBase
 {
     protected function claveUsuario(): string

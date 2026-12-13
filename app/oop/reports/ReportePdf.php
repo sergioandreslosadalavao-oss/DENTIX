@@ -1,8 +1,9 @@
 <?php
 
 /**
- * Exportador polimórfico a PDF: genera la estructura imprimible del módulo
- * de reportes para que el navegador la guarde mediante window.print().
+ * [AYUDA POO — POLIMORFISMO (`implements ExportableInterface`)]
+ * Exportador a PDF: genera el HTML imprimible para que el navegador lo guarde con `window.print()`,
+ * cumpliendo los mismos 3 métodos de ExportableInterface que ReporteExcel.
  */
 final class ReportePdf implements ExportableInterface
 {

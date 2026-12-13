@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * [AYUDA POO] Autoloader de clases de app/oop/
+ * - Qué hace: cuando PHP ve un `new Paciente(...)` o `extends UsuarioBase`,
+ *   busca automáticamente el archivo .php en models/, auth/, contracts/,
+ *   repositories/ o reports/ sin tener que escribir muchos require_once.
+ */
+
 if (!defined('MB_CASE_UPPER')) {
     define('MB_CASE_UPPER', 0);
     define('MB_CASE_LOWER', 1);
