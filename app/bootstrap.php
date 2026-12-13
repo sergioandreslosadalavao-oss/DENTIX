@@ -34,7 +34,7 @@ $conexion = null;
 $db = null;
 
 $databaseConfig = __DIR__ . '/../config/database.php';
-if (!defined('DENTIX_TESTING') && is_file($databaseConfig)) {
+if (is_file($databaseConfig)) {
     require $databaseConfig;
     if ($conexion instanceof \PDO) {
         $db = new \Dentix\Core\PdoDatabase($conexion);

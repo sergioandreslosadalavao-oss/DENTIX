@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Dentix\Services;
 
 use DateTimeImmutable;
-use DentixXlsxWriter;
 
 final class ReporteXlsxExporter
 {
