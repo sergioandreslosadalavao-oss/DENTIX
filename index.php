@@ -19,10 +19,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
     <!-- HOJA DE ESTILOS DE LA LANDING -->
-    <link rel="stylesheet" href="assets/css/index.css?v=20261121-sena">
+    <link rel="stylesheet" href="assets/css/index.css?v=20261214-fix">
+    <style>
+        #particles-bg { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
+    </style>
 </head>
 
 <body>
+    <div id="particles-bg"></div>
 
     <!-- Barra de progreso de lectura superior -->
     <div class="page-progress">
@@ -755,6 +759,28 @@
     <!-- SCRIPT DE ANIMACIONES Y TRADUCCIÓN GLOBAL -->
     <script src="assets/js/index-animations.js?v=20261121-sena"></script>
     <script src="assets/js/dentix-i18n.js?v=20261121-sena"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+    <script>
+        if (typeof tsParticles !== 'undefined') {
+            tsParticles.load('particles-bg', {
+                fpsLimit: 60,
+                pauseOnBlur: true,
+                particles: {
+                    number: { value: 42, density: { enable: true, area: 900 } },
+                    color: { value: ['#14b8a6', '#0d9488', '#fb923c'] },
+                    links: { color: '#0d9488', distance: 135, enable: true, opacity: 0.16, width: 1 },
+                    move: { enable: true, speed: 1.1, outModes: { default: 'bounce' } },
+                    opacity: { value: 0.38 },
+                    size: { value: { min: 1.5, max: 3.5 } }
+                },
+                interactivity: {
+                    events: { onHover: { enable: true, mode: 'grab' }, resize: true },
+                    modes: { grab: { distance: 150, links: { opacity: 0.35 } } }
+                },
+                detectRetina: true
+            });
+        }
+    </script>
 </body>
 
 </html>
