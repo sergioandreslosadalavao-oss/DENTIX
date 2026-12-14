@@ -405,8 +405,9 @@ h3 {
 
 .hero {
     position: relative;
-    padding: clamp(140px, 17vh, 185px) 0 0;
-    overflow: hidden;
+    padding: clamp(140px, 17vh, 185px) 0 clamp(48px, 6vw, 80px);
+    overflow-x: clip;
+    overflow-y: visible;
     isolation: isolate;
 }
 
